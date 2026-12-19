@@ -1,0 +1,179 @@
+{
+  "title": "NIGHT SHIFT: İlk Vardiya",
+  "intro": "İstanbul, gece 23:00. Gayrettepe'deki kahraman sevk merkezi Night Shift'in yeni operatörüsün. Elinde beş kişilik, pek de uyumlu olmayan bir ekip var. Görevin basit: doğru kişiyi doğru yere göndermek. Bu gece şehirde bir şeyler ters gidiyor ve her çağrı bir sonrakine bağlı.",
+  "firstMission": "m1_marmaray",
+  "hqName": "Night Shift Merkez · Gayrettepe",
+  "hqLat": 41.0685,
+  "hqLon": 29.0075,
+  "startHour": 23,
+  "endingGood": "Kız Kulesi'nin ışığı yeniden yandığında şehir hâlâ ayaktaydı. KARAKIŞ'ın lideri gözaltında, baraj güvende, İstanbul uyanırken gece neler olduğundan habersiz. Ekibin sana ilk kez 'şef' diye hitap ediyor.",
+  "endingMixed": "KARAKIŞ durduruldu ama bedeli ağır oldu. Ekipten bazıları yaralı, bazı mahalleler sabaha kadar karanlıktaydı. Yine de şehir ayakta. Bir sonraki vardiyada daha iyisini yapabilirsin.",
+  "endingBad": "Kuleden çıkan sinyal şehre ulaştı. İki yaka da karanlığa gömüldü, KARAKIŞ'ın lideri Boğaz'ın sisinde kayboldu. Night Shift ekibi yeniden toplanmak zorunda. Bu hikâye burada bitmiyor.",
+  "missions": [
+    {
+      "id": "m1_marmaray",
+      "title": "İlk Çağrı",
+      "location": "Marmaray, Sirkeci İstasyonu · Fatih",
+      "lat": 41.0150,
+      "lon": 28.9775,
+      "briefing": "Sirkeci çıkışındaki tünelde tavan çöktü. Son vagonda mahsur kalan 12 yolcu var ve tünel sızan su ile doluyor. Enkazı kaldıracak güç ve yolcuları sakin tutacak biri lazım.",
+      "slots": 2,
+      "chanceCap": 100,
+      "xpSuccess": 100,
+      "xpFail": 40,
+      "requirements": { "force": 6, "speed": 2, "intellect": 1, "charisma": 4, "grit": 5 },
+      "successText": "Enkaz kaldırıldı, tüm yolcular sağ çıktı. Tünelin tavanında bulunan bir şey dikkatini çekiyor: kasıtlı olarak sökülmüş taşıyıcı cıvatalar.",
+      "failText": "Yolcuların çoğu kurtarıldı ama tünelin bu bölümü tamamen çöktü. Hat haftalarca kapalı kalacak. Enkazın içinde sökülmüş cıvatalar bulundu: bu bir kaza değildi.",
+      "successFlag": "metro_saved",
+      "failFlag": "metro_collapsed",
+      "next": "m2_haydarpasa",
+      "disruption": {
+        "text": "Vagonda panik başladı! Bir yolcu kapıyı zorlayıp suyla dolan tünele atlamak üzere.",
+        "options": [
+          { "text": "Yolcuyu konuşarak ikna et", "stat": "charisma", "threshold": 6, "successBonus": 10, "failPenalty": 10, "injuryOnFail": false,
+            "successText": "Sakin bir ses tonu işe yaradı. Yolcu geri çekildi ve diğerlerini de sakinleştirdi.",
+            "failText": "Yolcu dinlemedi, kapıyı açtı. İçeri su doldu, işler zorlaştı." },
+          { "text": "Kapıyı zorla tut", "stat": "force", "threshold": 7, "successBonus": 5, "failPenalty": 15, "injuryOnFail": true,
+            "successText": "Kapı yerinden kıpırdamadı. Yolcu vazgeçti.",
+            "failText": "Kapı mekanizması kırıldı, ekipten biri sıkıştı." }
+        ]
+      }
+    },
+    {
+      "id": "m2_haydarpasa",
+      "title": "Kör Nokta",
+      "location": "Haydarpaşa Limanı · Kadıköy",
+      "lat": 40.9985,
+      "lon": 29.0185,
+      "briefing": "Limanın tüm güvenlik kameraları aynı anda karardı. Bir konteyner gemisi izinsiz yanaşıyor. Biri sistemin içinde ve iz bırakmamaya çalışıyor.",
+      "slots": 2,
+      "chanceCap": 95,
+      "xpSuccess": 110,
+      "xpFail": 45,
+      "requirements": { "force": 2, "speed": 5, "intellect": 7, "charisma": 1, "grit": 3 },
+      "successText": "Kameralar geri geldi. Saldırganın sinyali Salacak açıklarındaki Kız Kulesi'ne kadar izlendi. Konteynerlerin üzerinde aynı sembol var: KARAKIŞ.",
+      "failText": "Sistem geri geldiğinde gemi çoktan boşaltılmıştı. Sinyalin kaynağı bulunamadı. Tek ipucu konteynerdeki sembol: KARAKIŞ.",
+      "successFlag": "signal_traced",
+      "failFlag": "signal_lost",
+      "next": "m3_kapalicarsi",
+      "conditionals": [
+        { "flag": "metro_collapsed", "whenMissing": false, "requirementDelta": 1, "briefingNote": "Marmaray kapalı olduğu için ekip karşı yakaya köprü trafiğinden geçiyor. Zaman daha dar." }
+      ],
+      "disruption": {
+        "text": "Sisteme sızan kişi müdahaleyi fark etti ve kendi izlerini silmeye başladı!",
+        "options": [
+          { "text": "Sinyali gerçek zamanlı takip et", "stat": "intellect", "threshold": 8, "successBonus": 15, "failPenalty": 10, "injuryOnFail": false,
+            "successText": "Kaynak adres kilitlendi. Kaçamayacak.",
+            "failText": "Sinyal birkaç sunucu arasında kayboldu." },
+          { "text": "Gemiye koşup fiziksel bağlantıyı kes", "stat": "speed", "threshold": 7, "successBonus": 10, "failPenalty": 10, "injuryOnFail": true,
+            "successText": "Kablo koptu, saldırı yarıda kaldı.",
+            "failText": "Güvertede pusu vardı. Ekipten biri yaralandı." }
+        ]
+      }
+    },
+    {
+      "id": "m3_kapalicarsi",
+      "title": "Gece Çarşısı",
+      "location": "Kapalıçarşı, Nuruosmaniye Kapısı · Fatih",
+      "lat": 41.0105,
+      "lon": 28.9680,
+      "briefing": "KARAKIŞ'tan olduğu düşünülen biri, gece kurulan antika mezatında 8 kişiyi rehin aldı. Taleplerini sadece 'yetkiliyle' konuşacağını söylüyor. Kalabalık büyüyor, yanlış bir hamle her şeyi bitirir.",
+      "slots": 3,
+      "chanceCap": 90,
+      "xpSuccess": 120,
+      "xpFail": 50,
+      "requirements": { "force": 3, "speed": 5, "intellect": 2, "charisma": 8, "grit": 4 },
+      "successText": "Rehineler serbest. Rehineci teslim olurken bir isim fısıldıyor: 'Alibeyköy... yarın sabah değil, bu gece.'",
+      "failText": "Rehineler kurtarıldı ama rehineci çarşının dar sokaklarına karışıp kaçtı. Bıraktığı not ürkütücü: 'Baraj bu gece.'",
+      "successFlag": "informant",
+      "failFlag": "hostage_escaped",
+      "next": "m4_alibeykoy",
+      "disruption": {
+        "text": "Rehineci elindeki cihazı gösteriyor: 'Bir adım daha atarsanız çarşı havaya uçar!'",
+        "options": [
+          { "text": "Güvenini kazan, konuşmaya devam et", "stat": "charisma", "threshold": 8, "successBonus": 15, "failPenalty": 10, "injuryOnFail": false,
+            "successText": "Rehineci cihazı indirdi. Konuşmaya hazır.",
+            "failText": "Rehineci daha da gerildi, bir rehineyi önüne çekti." },
+          { "text": "Cihazı uzaktan etkisiz hale getir", "stat": "intellect", "threshold": 7, "successBonus": 10, "failPenalty": 15, "injuryOnFail": true,
+            "successText": "Cihaz sessizce kapandı. Rehineci bunu fark etmedi bile.",
+            "failText": "Cihaz kısa devre yaptı, küçük bir patlama oldu." },
+          { "text": "Fark ettirmeden arkasına geç", "stat": "speed", "threshold": 8, "successBonus": 10, "failPenalty": 10, "injuryOnFail": true,
+            "successText": "Kubbelerin gölgesinden yaklaşıldı, cihaz elinden alındı.",
+            "failText": "Fark edildin. Rehineci panikledi." }
+        ]
+      }
+    },
+    {
+      "id": "m4_alibeykoy",
+      "title": "Fırtına Barajı",
+      "location": "Alibeyköy Barajı · Eyüpsultan",
+      "lat": 41.0920,
+      "lon": 28.9330,
+      "briefing": "Şiddetli fırtına sırasında barajın kapak kontrol sistemi sabote edildi. Kapaklar kendi kendine açılıyor ve Alibeyköy deresi boyunca mahalleler sular altında kalmak üzere. Hem sistemi geri almak hem de kapakları elle tutmak gerekiyor.",
+      "slots": 3,
+      "chanceCap": 90,
+      "xpSuccess": 130,
+      "xpFail": 55,
+      "requirements": { "force": 5, "speed": 3, "intellect": 6, "charisma": 2, "grit": 6 },
+      "successText": "Kapaklar kapandı, mahalleler kurtuldu. Kontrol sistemine bırakılmış son bir mesaj var: 'Kule şehri karanlığa gömecek.'",
+      "failText": "Kapaklardan biri kapatılamadı. Dere yatağında tahliye sürüyor. Sistemde bir mesaj bulundu: 'Kule şehri karanlığa gömecek.'",
+      "successFlag": "dam_held",
+      "failFlag": "dam_flooded",
+      "next": "m5_kizkulesi",
+      "conditionals": [
+        { "flag": "signal_traced", "whenMissing": true, "requirementDelta": 1, "briefingNote": "Limandaki sinyal izlenemediği için saldırganın sisteme nasıl girdiği bilinmiyor. İş daha zor." },
+        { "flag": "informant", "whenMissing": false, "requirementDelta": -1, "briefingNote": "Rehinecinin verdiği bilgi sayesinde ekip barajın zayıf noktasını önceden biliyor." }
+      ],
+      "disruption": {
+        "text": "Kontrol odasının elektriği kesildi ve 3 numaralı kapak tamamen açılmak üzere!",
+        "options": [
+          { "text": "Kapağı elle kapat", "stat": "force", "threshold": 7, "successBonus": 15, "failPenalty": 10, "injuryOnFail": true,
+            "successText": "Dev çark santim santim döndü ve kapak kapandı.",
+            "failText": "Çark geri tepti. Ekipten biri yaralandı." },
+          { "text": "Yedek jeneratörü devreye sok", "stat": "intellect", "threshold": 7, "successBonus": 10, "failPenalty": 10, "injuryOnFail": false,
+            "successText": "Işıklar geri geldi, sistem tekrar senin kontrolünde.",
+            "failText": "Jeneratör çalışmadı. Değerli dakikalar kaybedildi." },
+          { "text": "Fırtınada dayan ve kapağı kilitle", "stat": "grit", "threshold": 8, "successBonus": 10, "failPenalty": 15, "injuryOnFail": true,
+            "successText": "Rüzgâra ve suya rağmen kilit yerine oturdu.",
+            "failText": "Dalga ekibi yere serdi." }
+        ]
+      }
+    },
+    {
+      "id": "m5_kizkulesi",
+      "title": "KARAKIŞ",
+      "location": "Kız Kulesi · Üsküdar",
+      "lat": 41.0211,
+      "lon": 29.0041,
+      "briefing": "Her şey buraya çıkıyor. KARAKIŞ'ın lideri Kız Kulesi'nde, iki yakanın elektrik şebekesini aynı anda çökertecek bir sinyal hazırlıyor. Kuleye ancak tekneyle ulaşılabiliyor. Bu gecenin son çağrısı. En iyi ekibini gönder.",
+      "slots": 3,
+      "chanceCap": 85,
+      "xpSuccess": 160,
+      "xpFail": 60,
+      "requirements": { "force": 6, "speed": 6, "intellect": 6, "charisma": 4, "grit": 6 },
+      "successText": "Sinyal verici devre dışı. KARAKIŞ'ın lideri kulenin balkonunda, etrafı çevrilmiş halde teslim oluyor.",
+      "failText": "Sinyal gönderildi. Boğaz'ın iki yakasında ışıklar birer birer sönüyor. Lider bir sürat teknesiyle sisin içinde kayboldu.",
+      "successFlag": "leader_caught",
+      "failFlag": "leader_escaped",
+      "next": "",
+      "conditionals": [
+        { "flag": "signal_traced", "whenMissing": false, "requirementDelta": -1, "briefingNote": "Limanda izlenen sinyal sayesinde kulenin sistemine önceden bir arka kapı açıldı." },
+        { "flag": "dam_flooded", "whenMissing": false, "requirementDelta": 1, "briefingNote": "Baraj taşkını yolları kapattı. Ekip sahile zor ulaşıyor." }
+      ],
+      "disruption": {
+        "text": "Lider sinyalin geri sayımını başlattı: 30 saniye! Aynı anda iki koruması iskelede ekibin önünü kesiyor.",
+        "options": [
+          { "text": "Korumaları etkisiz hale getir", "stat": "force", "threshold": 8, "successBonus": 15, "failPenalty": 10, "injuryOnFail": true,
+            "successText": "Korumalar yerde. Yol açık.",
+            "failText": "Korumalar güçlüydü. Ekipten biri ağır darbe aldı." },
+          { "text": "Geri sayımı durdur", "stat": "intellect", "threshold": 9, "successBonus": 20, "failPenalty": 10, "injuryOnFail": false,
+            "successText": "Geri sayım 00:03'te durdu.",
+            "failText": "Şifreleme çok güçlü, sayaç durmadı." },
+          { "text": "Liderle yüzleş, onu vazgeçir", "stat": "charisma", "threshold": 9, "successBonus": 20, "failPenalty": 15, "injuryOnFail": false,
+            "successText": "Lider bir an tereddüt etti. O an yetti.",
+            "failText": "Lider güldü: 'Beni anlamaya çalışma.'" }
+        ]
+      }
+    }
+  ]
+}

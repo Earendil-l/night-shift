@@ -1,0 +1,107 @@
+{
+  "heroes": [
+    {
+      "id": "karayildiz",
+      "name": "",
+      "codename": "KARA YILDIZ",
+      "role": "Sibernetik Saha Operatörü",
+      "bio": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Sibernetik implantlarla ateş gücü ve uçuş.\n<b>Bilinen ayrıntılar:</b> Mühendis, eski asker.",
+      "portrait": "karayildiz",
+      "color": "#5AA9FF",
+      "trait": "thrusters",
+      "stats": {
+        "force": 7,
+        "speed": 6,
+        "intellect": 6,
+        "charisma": 2,
+        "grit": 5
+      },
+      "superName": "Tam İtki",
+      "superDescription": "Roketler ve kol silahı aşırı yükte çalışır: Güç +2, Hız +2, Zeka +1.",
+      "superStats": {
+        "force": 2,
+        "speed": 2,
+        "intellect": 1,
+        "charisma": 0,
+        "grit": 0
+      }
+    },
+    {
+      "id": "drbuz",
+      "name": "Arif Soğuk",
+      "codename": "DR. BUZ",
+      "role": "Buz Kontrolü / Bilim",
+      "bio": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Buz kontrolü, yenilenme.\n<b>Bilinen ayrıntılar:</b> Bilim insanı.",
+      "portrait": "drbuz",
+      "color": "#A1BFCA",
+      "trait": "ice_regeneration",
+      "stats": {
+        "force": 5,
+        "speed": 3,
+        "intellect": 9,
+        "charisma": 4,
+        "grit": 8
+      },
+      "superName": "Buz Devi",
+      "superDescription": "Buz canavarı formu: Güç +3, Dayanıklılık +2.",
+      "superStats": {
+        "force": 3,
+        "speed": 0,
+        "intellect": 0,
+        "charisma": 0,
+        "grit": 2
+      }
+    },
+    {
+      "id": "devre",
+      "name": "Lale Yıldız",
+      "codename": "DEVRE",
+      "role": "Siber Destek",
+      "bio": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Elektronik cihazlarla iletişim.\n<b>Bilinen ayrıntılar:</b> Uzaktan saha desteği.",
+      "portrait": "devre",
+      "color": "#8E5BD6",
+      "trait": "remote",
+      "stats": {
+        "force": 1,
+        "speed": 4,
+        "intellect": 9,
+        "charisma": 3,
+        "grit": 3
+      }
+    },
+    {
+      "id": "ruzgar",
+      "name": "Mert Aydın",
+      "codename": "RÜZGÂR",
+      "role": "Hızlı Müdahale",
+      "bio": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Üstün hız.\n<b>Bilinen ayrıntılar:</b> Hızlı müdahale.",
+      "portrait": "ruzgar",
+      "color": "#3FBF7F",
+      "trait": "courier",
+      "stats": {
+        "force": 4,
+        "speed": 9,
+        "intellect": 3,
+        "charisma": 3,
+        "grit": 3
+      }
+    },
+    {
+      "id": "pusula",
+      "name": "Selin Er",
+      "codename": "PUSULA",
+      "role": "Müzakere",
+      "bio": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> İnsanların niyetini sezme.\n<b>Bilinen ayrıntılar:</b> Eski kriz müzakerecisi.",
+      "portrait": "pusula",
+      "color": "#D64B6A",
+      "trait": "intuition",
+      "stats": {
+        "force": 2,
+        "speed": 3,
+        "intellect": 5,
+        "charisma": 9,
+        "grit": 4
+      }
+    }
+  ]
+}

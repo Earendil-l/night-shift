@@ -1,0 +1,13 @@
+Karakter kartlarını bu klasöre koy. Her karakterin 3 kartı var:
+
+  <portrait>.png          normal kart
+  <portrait>_yarali.png   yaralı kart  (başarısız görevden sonra, yaralılık bitene kadar)
+  <portrait>_super.png    süper kart   (art arda 3 başarılı görevden sonra, ilk başarısızlığa kadar)
+
+<portrait> = heroes.json içindeki "portrait" alanı. Kadro (5 karakter):
+  karayildiz (hazır), drbuz (hazır), devre, ruzgar, pusula
+
+- PNG veya JPG olmalı (Unity WebP açamaz).
+- En iyi oran 3:4 dikey (ör. 1086x1448). Farklı orandaysa ortalanıp kırpılır, üst kısım korunur.
+- Yaralı ya da süper kart yoksa normal kart gösterilir; normal kart da yoksa kart boş kalır.
+- Kod değişikliği gerekmez, Unity'yi açıp Play'e basman yeterli.
