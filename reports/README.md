@@ -219,13 +219,13 @@ I did not choose microservices or a client-server design; see Question 9 and ADR
 - `MissionResult` with its `HeroReport`s records what happened.
 - `SynergyTracker` remembers which pairs succeeded together.
 
-**Bounded contexts.** I identified three:
+**Bounded context: Dispatch.** Three internal responsibilities:
 
 1. **Dispatch** (the core): the rules above.
-2. **Content authoring:** heroes, missions and translations written as JSON by a designer. Its model (`HeroDef`, `MissionDef` with string stat names) is not the runtime model. The factories act as a small **anti-corruption layer**: they validate the definitions and translate them into `Hero` and `Mission` objects, so a typo in JSON cannot create an invalid hero.
+2. **Content authoring:** heroes, missions and translations written as JSON by a designer. Its definitions (`HeroDef`, `MissionDef` with string stat names) differ from the runtime model. Factories validate and translate them into `Hero` and `Mission` objects. This is a data-mapping boundary, not evidence of a separate bounded context.
 3. **Presentation and persistence** (adapter): localization, the map and the save file. The save file has its own format (`GameCheckpoint`), and `DispatchGame.RestoreCheckpoint` validates it before rebuilding domain objects.
 
-The boundary is always a plain DTO plus a validating translation step. These are logical contexts inside one process, not separately deployed systems.
+These are technical modules within one Dispatch bounded context. DTOs and validation separate responsibilities; presentation and persistence are adapter concerns, not separate business domains.
 
 ## Microservices (Module 7)
 
@@ -281,7 +281,7 @@ There are no inter-service or network calls, so I did **not** add a retry, timeo
 
 The one external dependency is the **disk**: the save file and the content files. I protected it with resilience ideas that fit local I/O (`CheckpointStore`):
 
-- **Atomic write:** the checkpoint is written to `night-shift-save.json.tmp` first and then swapped in with `File.Replace`. A crash or power loss in the middle of saving cannot leave a half-written save.
+- **Atomic write:** a checkpoint is written to a temporary file, then swapped in with `File.Replace`. This reduces partially written save risk; recovery is not guaranteed after every crash, power loss or storage failure.
 - **Fallback:** the previous save is kept as `.bak`. On load, if the main file is missing, unreadable, from another version or fails validation, the game falls back to the backup. If that fails too, "Continue" is simply disabled; the game does not crash.
 - **Validation before use:** `RestoreCheckpoint` checks hero count, mission order, stat ranges and conditions, and rejects anything inconsistent.
 - **Graceful degradation:** a missing portrait shows a placeholder, and a missing UI font falls back to Unity's built-in font.
@@ -437,7 +437,7 @@ Recall has a price (stress) and forfeit counts as a failure, so the fix keeps th
 - **Claude (Claude Code):** implementation of the core and the Unity UI from my specifications; unit tests; the automated playthrough and the 1,000-campaign checks; the README; the architecture diagrams; and a first draft of this report. It also ran the AI play-test with four simulated player profiles.
 - **ChatGPT / Codex:** turning my sketches into card artwork, parts of the UI (menus, animations, localization), the headless verification tools and early report notes.
 
-Every AI-generated change was compiled and run against the 44 unit tests and an automated full playthrough before I accepted it. The design decisions, trade-offs and patterns explained in this report are ones I chose and can explain. The answers are written in my own words, based on those drafts.
+AI-generated changes were reviewed through compilation, unit tests and gameplay checks as appropriate. Executed checks and limitations are recorded in `VALIDATION.md`; I do not claim that the full suite and a complete playthrough were repeated after every edit. I reviewed the design decisions, trade-offs and patterns and can explain them. These answers reflect my review of the AI-assisted drafts.
 
 ### Question 19: Extras
 
