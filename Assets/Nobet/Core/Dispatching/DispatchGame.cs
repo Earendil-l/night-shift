@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Nobet.Core.Content;
@@ -247,7 +247,7 @@ namespace Nobet.Core.Dispatching
             int roll = p.Chance >= 100 ? 0 : random.Roll100();
             bool success = p.Chance >= 100 || roll <= p.Chance;
 
-            eventModifier += success ? p.Option.SuccessBonus : -p.Option.FailPenalty;
+            eventModifier = success ? 1 : -1;
             if (!success && p.Option.InjuryOnFail) forcedInjury = p.BestHero;
 
             pendingDisruption = new DisruptionOutcome
@@ -282,6 +282,45 @@ namespace Nobet.Core.Dispatching
             string next = CurrentMission.NextId;
             if (string.IsNullOrEmpty(next) || !missionDefs.ContainsKey(next)) EndCampaign();
             else LoadMission(next);
+        }
+
+        // A checkpoint always resumes at a mission boundary, never mid-animation.
+        public GameCheckpoint CaptureCheckpoint()
+        {
+            if(Phase!=GamePhase.Planning && Phase!=GamePhase.Debrief && Phase!=GamePhase.CampaignEnd)
+                throw new InvalidOperationException("Checkpoint requires a mission boundary.");
+            return new GameCheckpoint {
+                nextMission=Phase==GamePhase.Planning?CurrentMission.Id:(LastResult?.Mission.NextId ?? ""),
+                heroes=Heroes.Select(h=>new HeroProgress {id=h.Id,stats=StatBlock.All.Select(s=>h.BaseStats[s]).ToArray(),
+                    xp=h.Xp,points=h.UnspentPoints,stress=h.Stress,streak=h.SuccessStreak,
+                    condition=h.Condition.Key,remaining=h.Condition.MissionsRemaining}).ToArray(),
+                completed=completed.Select(c=>new CompletedProgress {mission=c.Mission.Id,success=c.Success,roll=c.Roll,chance=c.Breakdown.FinalChance}).ToArray(),
+                flags=flags.ToArray(),coffee=Coffee.Remaining,rewind=rewindUsed,synergies=Synergies.Capture(Heroes)
+            };
+        }
+
+        public void RestoreCheckpoint(GameCheckpoint saved)
+        {
+            if(Phase!=GamePhase.NotStarted || saved==null || saved.version!=1 || saved.heroes==null || saved.heroes.Length!=Heroes.Count || saved.completed==null || saved.coffee<0 || saved.coffee>StartingCoffee)
+                throw new InvalidOperationException("Unsupported checkpoint.");
+            if(saved.heroes.Select(h=>h.id).Distinct().Count()!=Heroes.Count)throw new InvalidOperationException("Duplicate saved heroes.");
+            string expected=campaign.firstMission;
+            foreach(var item in saved.completed){
+                if(item.mission!=expected || !missionDefs.ContainsKey(item.mission))throw new InvalidOperationException("Invalid saved mission order.");
+                expected=missionDefs[item.mission].next;
+            }
+            if((saved.nextMission ?? "")!=(expected ?? ""))throw new InvalidOperationException("Invalid next mission.");
+            foreach(var h in Heroes){var progress=saved.heroes.FirstOrDefault(p=>p.id==h.Id);if(progress==null)throw new InvalidOperationException("Missing hero.");h.RestoreProgress(progress);}
+            flags.Clear();foreach(var flag in saved.flags ?? Array.Empty<string>())flags.Add(flag);
+            completed.Clear();
+            foreach(var item in saved.completed)completed.Add(new MissionResult {
+                Mission=missionFactory.Create(missionDefs[item.mission]),Success=item.success,Roll=item.roll,
+                Breakdown=new SuccessBreakdown {FinalChance=item.chance}
+            });
+            Coffee.Remaining=saved.coffee;rewindUsed=saved.rewind;Synergies.Restore(saved.synergies,Heroes);
+            MissionNumber=completed.Count;
+            if(string.IsNullOrEmpty(saved.nextMission)){LastResult=completed.LastOrDefault();EndCampaign();}
+            else LoadMission(saved.nextMission);
         }
 
         // ---------- Internals ----------
@@ -362,10 +401,12 @@ namespace Nobet.Core.Dispatching
                 report.XpGained = xp;
 
                 IHeroCondition next;
-                if (injured) next = new InjuredCondition(InjuryMissions);
+                var failureCondition = !result.Success ? hero.Trait.FailureCondition : null;
+                if (failureCondition != null) next = failureCondition;
+                else if (injured) next = new InjuredCondition(hero.Trait.ModifyInjuryLength(InjuryMissions));
                 else
                 {
-                    int rest = hero.Trait.ModifyRestLength(BaseRest);
+                    int rest = hero.IsSuper ? 0 : hero.Trait.ModifyRestLength(BaseRest);
                     next = rest > 0 ? new RestingCondition(rest) : (IHeroCondition)AvailableCondition.Instance;
                 }
                 hero.SetCondition(next);

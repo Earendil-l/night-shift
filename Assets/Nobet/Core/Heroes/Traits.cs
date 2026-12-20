@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Nobet.Core.Stats;
 
@@ -16,6 +16,7 @@ namespace Nobet.Core.Heroes
         string Description { get; }
 
         int ModifyRestLength(int baseRest);
+        int ModifyInjuryLength(int baseInjury);
         float SelfStressMultiplier { get; }
         float TeamStressMultiplier { get; }
         bool CanBeInjured { get; }
@@ -24,6 +25,7 @@ namespace Nobet.Core.Heroes
         /// <summary>Bonus for a disruption check on a specific stat (defaults to <see cref="DisruptionBonus"/>).</summary>
         int DisruptionBonusFor(StatType stat);
         bool CanRewindFailure { get; }
+        IHeroCondition FailureCondition { get; }
     }
 
     /// <summary>Neutral defaults so each concrete trait only overrides what it changes.</summary>
@@ -33,6 +35,7 @@ namespace Nobet.Core.Heroes
         public abstract string Name { get; }
         public abstract string Description { get; }
         public virtual int ModifyRestLength(int baseRest) => baseRest;
+        public virtual int ModifyInjuryLength(int baseInjury) => baseInjury;
         public virtual float SelfStressMultiplier => 1f;
         public virtual float TeamStressMultiplier => 1f;
         public virtual bool CanBeInjured => true;
@@ -40,6 +43,7 @@ namespace Nobet.Core.Heroes
         public virtual int DisruptionBonus => 0;
         public virtual int DisruptionBonusFor(StatType stat) => DisruptionBonus;
         public virtual bool CanRewindFailure => false;
+        public virtual IHeroCondition FailureCondition => null;
     }
 
     /// <summary>KARA YILDIZ: leg thrusters and the arm firing system help in sudden, physical situations.</summary>
@@ -93,6 +97,32 @@ namespace Nobet.Core.Heroes
         public override bool CanBeInjured => false;
     }
 
+    public sealed class GhostRemoteTrait : TraitBase
+    {
+        public override string Id => "ghost_remote";
+        public override string Name => "Hayalet Bağlantı";
+        public override string Description => "Uzaktan çalışır, fiziksel olarak yaralanmaz. Başarısızlık sonrası bir görev boyunca moralini toplar.";
+        public override bool CanBeInjured => false;
+        public override IHeroCondition FailureCondition => new DemoralizedCondition(1);
+    }
+
+    public sealed class WolfSpiritTrait : TraitBase
+    {
+        public override string Id => "wolf_spirit";
+        public override string Name => "Kurt Ruhu";
+        public override string Description => "Kanla yenilenir: yaralanınca bir görev boyunca iyileşir. Üç ardışık başarı kurt adam formunu açar.";
+        public override int ModifyInjuryLength(int baseInjury) => Math.Max(1, baseInjury - 1);
+    }
+
+    public sealed class StellarEnergyTrait : TraitBase
+    {
+        public override string Id => "stellar_energy";
+        public override string Name => "Yıldız Enerjisi";
+        public override string Description => "Enerji bedeni yaralanmaz. Görev sonrası enerjisini iki görev boyunca yeniler; süper modda dinlenmez.";
+        public override bool CanBeInjured => false;
+        public override int ModifyRestLength(int baseRest) => baseRest + 1;
+    }
+
     public sealed class CourierTrait : TraitBase
     {
         public override string Id => "courier";
@@ -127,7 +157,10 @@ namespace Nobet.Core.Heroes
                 { "shield", () => new ShieldTrait() },
                 { "calming", () => new CalmingTrait() },
                 { "remote", () => new RemoteTrait() },
+                { "ghost_remote", () => new GhostRemoteTrait() },
                 { "courier", () => new CourierTrait() },
+                { "wolf_spirit", () => new WolfSpiritTrait() },
+                { "stellar_energy", () => new StellarEnergyTrait() },
                 { "intuition", () => new IntuitionTrait() },
                 { "rewind", () => new RewindTrait() },
                 { "thrusters", () => new ThrusterTrait() },

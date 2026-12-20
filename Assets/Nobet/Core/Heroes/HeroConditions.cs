@@ -1,4 +1,4 @@
-namespace Nobet.Core.Heroes
+﻿namespace Nobet.Core.Heroes
 {
     /// <summary>
     /// STATE pattern: a hero's availability. Each state decides what happens when a mission
@@ -48,6 +48,17 @@ namespace Nobet.Core.Heroes
         public int MissionsRemaining { get; }
         public IHeroCondition OnMissionPassed() =>
             MissionsRemaining <= 1 ? (IHeroCondition)AvailableCondition.Instance : new RestingCondition(MissionsRemaining - 1);
+    }
+
+    public sealed class DemoralizedCondition : IHeroCondition
+    {
+        public DemoralizedCondition(int missions) { MissionsRemaining = missions; }
+        public string Key => "demoralized";
+        public string DisplayName => "Moral bozuk";
+        public bool IsAvailable => false;
+        public int MissionsRemaining { get; }
+        public IHeroCondition OnMissionPassed() => MissionsRemaining <= 1
+            ? (IHeroCondition)AvailableCondition.Instance : new DemoralizedCondition(MissionsRemaining - 1);
     }
 
     public sealed class InjuredCondition : IHeroCondition

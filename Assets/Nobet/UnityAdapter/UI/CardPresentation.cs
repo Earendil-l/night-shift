@@ -27,16 +27,16 @@ public sealed class DeckCardMotion : MonoBehaviour,IPointerEnterHandler,IPointer
 public sealed class DossierReveal : MonoBehaviour {
  RectTransform rt;CanvasGroup group;float time;Vector3 portraitHome;bool captured;
  void OnEnable(){rt=(RectTransform)transform;group=GetComponent<CanvasGroup>();if(group==null)group=gameObject.AddComponent<CanvasGroup>();time=0;captured=false;group.alpha=0;}
- void Update(){if(group==null){group=GetComponent<CanvasGroup>();if(group==null)group=gameObject.AddComponent<CanvasGroup>();}time+=Time.unscaledDeltaTime;float t=Mathf.SmoothStep(0,1,Mathf.Clamp01(time/.45f));group.alpha=t;rt.localScale=new Vector3(Mathf.Lerp(.76f,1,t),1,1);rt.anchoredPosition=new Vector2(Mathf.Lerp(150,0,t),0);
+ void Update(){if(time >= .7f)return;if(group==null){group=GetComponent<CanvasGroup>();if(group==null)group=gameObject.AddComponent<CanvasGroup>();}time+=Time.unscaledDeltaTime;float t=Mathf.SmoothStep(0,1,Mathf.Clamp01(time/.45f));group.alpha=t;rt.localScale=new Vector3(Mathf.Lerp(.76f,1,t),1,1);rt.anchoredPosition=new Vector2(Mathf.Lerp(150,0,t),0);
  var body=transform.Find("Body");
  if(body!=null){
   var portrait=body.Find("Portrait") as RectTransform;
   var info=body.Find("Info");
   float slide=Mathf.SmoothStep(0,1,Mathf.Clamp01((time-.18f)/.38f));
-  if(portrait!=null){if(!captured){LayoutRebuilder.ForceRebuildLayoutImmediate(rt);portraitHome=portrait.localPosition;captured=true;}portrait.localPosition=portraitHome+new Vector3((1-slide)*240f,0,0);}
+  if(portrait!=null && time < .7f){if(!captured){LayoutRebuilder.ForceRebuildLayoutImmediate(rt);portraitHome=portrait.localPosition;captured=true;}portrait.localPosition=portraitHome+new Vector3((1-slide)*240f,0,0);}
   if(info!=null){var cg=info.GetComponent<CanvasGroup>();if(cg==null)cg=info.gameObject.AddComponent<CanvasGroup>();cg.alpha=slide;cg.interactable=slide>.95f;cg.blocksRaycasts=slide>.95f;}
+  if(time >= .7f && enabled){LayoutRebuilder.MarkLayoutForRebuild(rt);}
   
  }}
 }
 }
-

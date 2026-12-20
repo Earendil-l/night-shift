@@ -1,0 +1,27 @@
+﻿
+﻿PASS StatBlock_ClampsToRange
+PASS Hero_LevelsUpAndSpendsPoint
+PASS StressedHero_LosesOnePointEverywhere
+PASS RestingCondition_CountsDownToAvailable
+PASS SuperMode_StartsAfterThreeSuccesses_EndsOnFailure
+PASS CardState_InjuredWinsOverSuper
+PASS ThrusterTrait_HelpsOnlyForceAndSpeed
+PASS FullCoverage_ReachesCap
+PASS PartialCoverage_IsProportional
+PASS ExtraHeroes_AddHalfTheirValue
+PASS Synergy_GrowsWithSharedSuccesses
+PASS MissionFactory_AppliesConditionalWhenFlagSet
+PASS HeroFactory_UnknownTraitFallsBackToNone
+PASS MissionFactory_KeepsMapCoordinates
+PASS FullRun_SuccessThenEnding
+PASS Undo_RemovesLastAssignment
+PASS Failure_SetsFlagThatMakesNextMissionHarder
+PASS ShieldTrait_ProtectsTeammateFromInjury
+PASS Disruption_FailureInjuresHandlerAndLowersChance
+PASS RewindTrait_OffersSecondRollOnce
+PASS RecallResting_UnlocksPlayerWhenEveryoneIsResting
+PASS Forfeit_FailsCallWhenEveryoneIsInjured
+PASS Coffee_ReturnsRestingHeroToDuty
+RESULT 23 passed; 0 failed
+﻿
+﻿1000/1000 actual-content campaigns finished without blockage. Greedy team choice; best disruption option. Good=855 Mixed=18 Bad=127

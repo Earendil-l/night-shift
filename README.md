@@ -108,3 +108,6 @@ Assets/Nobet/
   Trait ids: `thrusters`, `ice_regeneration`, `remote`, `courier`, `intuition`, `shield`, `calming`, `rewind`.
 - **Mission chain:** `Resources/Content/campaign.json`. Missions are linked with `next`, react to story flags with `conditionals`, and `lat`/`lon` set their position on the map.
 - **Card art:** `Resources/Portraits/<portrait>.png`, `<portrait>_yarali.png` (injured), `<portrait>_super.png` (PNG, 3:4 portrait). No code changes are needed.
+
+## Submission documentation
+See reports/README.md for the course report, reports/ARCHITECTURE.md for the component diagram, reports/VALIDATION.md for executed checks and limitations, and reports/RELEASE-CHECKLIST.md for final acceptance steps.

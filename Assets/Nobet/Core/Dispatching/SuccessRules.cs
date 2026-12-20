@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Nobet.Core.Heroes;
@@ -61,7 +61,7 @@ namespace Nobet.Core.Dispatching
 
     /// <summary>
     /// Default rule: chance = how much of the mission's requirement "shape" the team covers,
-    /// plus synergy and disruption modifiers, clamped by the mission's cap.
+    /// after a temporary team-stat adjustment, plus synergy, clamped by the mission's cap.
     /// </summary>
     public sealed class CoverageSuccessCalculator : ISuccessCalculator
     {
@@ -78,7 +78,8 @@ namespace Nobet.Core.Dispatching
             var result = new SuccessBreakdown { Cap = mission.ChanceCap, EventModifier = eventModifier };
             if (team == null || team.Count == 0) return result;
 
-            var teamStats = aggregator.Aggregate(team);
+            // Modify the aggregated team once, never the individual heroes.
+            var teamStats = aggregator.Aggregate(team).AddToAll(eventModifier);
             int required = 0, covered = 0;
             foreach (var stat in StatBlock.All)
             {
@@ -91,8 +92,21 @@ namespace Nobet.Core.Dispatching
             result.CoveragePercent = required == 0 ? 100 : (int)Math.Round(covered * 100.0 / required);
             result.SynergyBonus = synergies?.BonusFor(team) ?? 0;
 
-            int raw = result.CoveragePercent + result.SynergyBonus + eventModifier;
+            int raw = result.CoveragePercent + result.SynergyBonus;
             result.FinalChance = Math.Max(MinChance, Math.Min(mission.ChanceCap, raw));
+            // There is no possible losing stop if blue is wholly inside gold,
+            // and no winning stop if the two regions have no positive-area overlap.
+            var axes=new[]{StatType.Force,StatType.Speed,StatType.Charisma,StatType.Intellect,StatType.Grit};
+            bool full=true;double overlapArea=0,blueArea=0;
+            for(int i=0;i<5;i++){
+                var a=axes[i];var b=axes[(i+1)%5];
+                if(teamStats[a]<mission.Requirements[a])full=false;
+                blueArea+=mission.Requirements[a]*mission.Requirements[b];
+                overlapArea+=Math.Min(teamStats[a],mission.Requirements[a])*Math.Min(teamStats[b],mission.Requirements[b]);
+            }
+            if(full){result.FinalChance=100;result.Cap=100;}
+            else if(blueArea>0 && overlapArea==0)result.FinalChance=0;
+
             return result;
         }
     }
@@ -104,6 +118,18 @@ namespace Nobet.Core.Dispatching
         public const int BonusPerLevel = 5;
 
         private readonly Dictionary<string, int> successes = new Dictionary<string, int>();
+
+        internal SynergyProgress[] Capture(IReadOnlyList<Hero> heroes) =>
+            Pairs(heroes).Where(pair=>LevelOf(pair.Item1,pair.Item2)>0)
+                .Select(pair=>new SynergyProgress {a=pair.Item1.Id,b=pair.Item2.Id,count=LevelOf(pair.Item1,pair.Item2)}).ToArray();
+        internal void Restore(SynergyProgress[] saved,IReadOnlyList<Hero> heroes){
+            successes.Clear();
+            foreach(var pair in saved ?? Array.Empty<SynergyProgress>()){
+                var a=heroes.FirstOrDefault(h=>h.Id==pair.a);var b=heroes.FirstOrDefault(h=>h.Id==pair.b);
+                if(a==null || b==null || a==b || pair.count<0)throw new InvalidOperationException("Invalid saved synergy.");
+                successes[PairKey(a,b)]=Math.Min(MaxLevel,pair.count);
+            }
+        }
 
         public static string PairKey(Hero a, Hero b) =>
             string.CompareOrdinal(a.Id, b.Id) < 0 ? a.Id + "+" + b.Id : b.Id + "+" + a.Id;

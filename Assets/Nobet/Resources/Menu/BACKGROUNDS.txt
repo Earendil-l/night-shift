@@ -1,0 +1,15 @@
+Menu background art slots (PNG, landscape recommended):
+start.png
+ending_good.png
+ending_mixed.png
+ending_bad.png
+
+Approved art installed:
+start.png: modern HQ lounge, five heroes before their first shift.
+ending_good.png: saved dam at dawn, team together, three pizza boxes.
+ending_mixed.png: team separated across the two dam walkway barriers.
+ending_bad.png: defeated team on the wooded reservoir shore.
+
+Sources: workspace outputs/menu-backgrounds/menu-art-selection.json.
+Import: full resolution, no mipmaps, no lossy texture compression, clamp edges.
+Display: preserve aspect ratio and cover the menu without stretching.

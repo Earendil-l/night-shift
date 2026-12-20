@@ -1,0 +1,780 @@
+{
+  "entries": [
+    {
+      "tr": "NIGHT SHIFT: İlk Vardiya",
+      "en": "NIGHT SHIFT: First Shift"
+    },
+    {
+      "tr": "İstanbul, gece 23:00. Gayrettepe'deki kahraman sevk merkezi Night Shift'in yeni operatörüsün. Elinde beş kişilik, pek de uyumlu olmayan bir ekip var. Görevin basit: doğru kişiyi doğru yere göndermek. Bu gece şehirde bir şeyler ters gidiyor ve her çağrı bir sonrakine bağlı.",
+      "en": "Istanbul, 11:00 PM. You are the new operator at Night Shift, the hero dispatch center in Gayrettepe. You have a team of five who do not always get along. Your task is simple: send the right people to the right place. Something is wrong in the city tonight, and every call leads to the next."
+    },
+    {
+      "tr": "Night Shift Merkez · Gayrettepe",
+      "en": "Night Shift HQ · Gayrettepe"
+    },
+    {
+      "tr": "Kız Kulesi'nin ışığı yeniden yandığında şehir hâlâ ayaktaydı. KARAKIŞ'ın lideri gözaltında, baraj güvende, İstanbul uyanırken gece neler olduğundan habersiz. Ekibin sana ilk kez 'şef' diye hitap ediyor.",
+      "en": "When the light of Maiden's Tower returned, the city was still standing. BLACK WINTER's leader is in custody and the dam is safe. Istanbul wakes up unaware of the night's events. For the first time, your team calls you chief."
+    },
+    {
+      "tr": "KARAKIŞ durduruldu ama bedeli ağır oldu. Ekipten bazıları yaralı, bazı mahalleler sabaha kadar karanlıktaydı. Yine de şehir ayakta. Bir sonraki vardiyada daha iyisini yapabilirsin.",
+      "en": "BLACK WINTER was stopped, but the cost was high. Some heroes are injured; some neighborhoods stayed dark until morning. The city is still standing. You can do better next shift."
+    },
+    {
+      "tr": "Kuleden çıkan sinyal şehre ulaştı. İki yaka da karanlığa gömüldü, KARAKIŞ'ın lideri Boğaz'ın sisinde kayboldu. Night Shift ekibi yeniden toplanmak zorunda. Bu hikâye burada bitmiyor.",
+      "en": "The tower's signal reached the city. Both shores went dark, and BLACK WINTER's leader vanished into the Bosphorus fog. Night Shift must regroup. This story is not over."
+    },
+    {
+      "tr": "İlk Çağrı",
+      "en": "First Call"
+    },
+    {
+      "tr": "Marmaray, Sirkeci İstasyonu · Fatih",
+      "en": "Marmaray, Sirkeci Station · Fatih"
+    },
+    {
+      "tr": "Sirkeci çıkışındaki tünelde tavan çöktü. Son vagonda mahsur kalan 12 yolcu var ve tünel sızan su ile doluyor. Enkazı kaldıracak güç ve yolcuları sakin tutacak biri lazım.",
+      "en": "The tunnel ceiling collapsed near Sirkeci. Twelve passengers are trapped in the last carriage, and water is flooding the tunnel. You need strength to clear the debris and someone to keep the passengers calm."
+    },
+    {
+      "tr": "Enkaz kaldırıldı, tüm yolcular sağ çıktı. Tünelin tavanında bulunan bir şey dikkatini çekiyor: kasıtlı olarak sökülmüş taşıyıcı cıvatalar.",
+      "en": "The debris was cleared and all passengers escaped alive. Something in the tunnel ceiling catches your attention: deliberately removed support bolts."
+    },
+    {
+      "tr": "Yolcuların çoğu kurtarıldı ama tünelin bu bölümü tamamen çöktü. Hat haftalarca kapalı kalacak. Enkazın içinde sökülmüş cıvatalar bulundu: bu bir kaza değildi.",
+      "en": "Most passengers escaped, but this section of tunnel collapsed completely. The line will be closed for weeks. Removed bolts were found in the debris: this was no accident."
+    },
+    {
+      "tr": "Vagonda panik başladı! Bir yolcu kapıyı zorlayıp suyla dolan tünele atlamak üzere.",
+      "en": "Panic in the carriage! A passenger is forcing the door open and is about to jump into the flooded tunnel."
+    },
+    {
+      "tr": "Yolcuyu konuşarak ikna et",
+      "en": "Talk the passenger down"
+    },
+    {
+      "tr": "Sakin bir ses tonu işe yaradı. Yolcu geri çekildi ve diğerlerini de sakinleştirdi.",
+      "en": "A calm voice worked. The passenger stepped back and helped calm the others."
+    },
+    {
+      "tr": "Yolcu dinlemedi, kapıyı açtı. İçeri su doldu, işler zorlaştı.",
+      "en": "The passenger ignored you and opened the door. Water poured in, making the rescue harder."
+    },
+    {
+      "tr": "Kapıyı zorla tut",
+      "en": "Hold the door shut"
+    },
+    {
+      "tr": "Kapı yerinden kıpırdamadı. Yolcu vazgeçti.",
+      "en": "The door did not move. The passenger gave up."
+    },
+    {
+      "tr": "Kapı mekanizması kırıldı, ekipten biri sıkıştı.",
+      "en": "The door mechanism broke and trapped a team member."
+    },
+    {
+      "tr": "Kör Nokta",
+      "en": "Blind Spot"
+    },
+    {
+      "tr": "Haydarpaşa Limanı · Kadıköy",
+      "en": "Haydarpaşa Port · Kadıköy"
+    },
+    {
+      "tr": "Limanın tüm güvenlik kameraları aynı anda karardı. Bir konteyner gemisi izinsiz yanaşıyor. Biri sistemin içinde ve iz bırakmamaya çalışıyor.",
+      "en": "Every security camera at the port went dark at once. A container ship is docking without permission. Someone is inside the system and trying to leave no trace."
+    },
+    {
+      "tr": "Kameralar geri geldi. Saldırganın sinyali Salacak açıklarındaki Kız Kulesi'ne kadar izlendi. Konteynerlerin üzerinde aynı sembol var: KARAKIŞ.",
+      "en": "The cameras are back. The attacker's signal was traced to Maiden's Tower off Salacak. The containers all bear the same symbol: BLACK WINTER."
+    },
+    {
+      "tr": "Sistem geri geldiğinde gemi çoktan boşaltılmıştı. Sinyalin kaynağı bulunamadı. Tek ipucu konteynerdeki sembol: KARAKIŞ.",
+      "en": "By the time the system returned, the ship had already unloaded. The signal could not be traced. The only clue is a symbol on the containers: BLACK WINTER."
+    },
+    {
+      "tr": "Sisteme sızan kişi müdahaleyi fark etti ve kendi izlerini silmeye başladı!",
+      "en": "The intruder noticed your response and is erasing their tracks!"
+    },
+    {
+      "tr": "Sinyali gerçek zamanlı takip et",
+      "en": "Track the signal in real time"
+    },
+    {
+      "tr": "Kaynak adres kilitlendi. Kaçamayacak.",
+      "en": "The source address is locked. They cannot escape."
+    },
+    {
+      "tr": "Sinyal birkaç sunucu arasında kayboldu.",
+      "en": "The signal disappeared between several servers."
+    },
+    {
+      "tr": "Gemiye koşup fiziksel bağlantıyı kes",
+      "en": "Rush aboard and sever the physical link"
+    },
+    {
+      "tr": "Kablo koptu, saldırı yarıda kaldı.",
+      "en": "The cable is cut. The attack stopped."
+    },
+    {
+      "tr": "Güvertede pusu vardı. Ekipten biri yaralandı.",
+      "en": "An ambush waited on deck. A team member was injured."
+    },
+    {
+      "tr": "Marmaray kapalı olduğu için ekip karşı yakaya köprü trafiğinden geçiyor. Zaman daha dar.",
+      "en": "With Marmaray closed, the team must cross the bridge through traffic. Time is running out."
+    },
+    {
+      "tr": "Gece Çarşısı",
+      "en": "Night Bazaar"
+    },
+    {
+      "tr": "Kapalıçarşı, Nuruosmaniye Kapısı · Fatih",
+      "en": "Grand Bazaar, Nuruosmaniye Gate · Fatih"
+    },
+    {
+      "tr": "KARAKIŞ'tan olduğu düşünülen biri, gece kurulan antika mezatında 8 kişiyi rehin aldı. Taleplerini sadece 'yetkiliyle' konuşacağını söylüyor. Kalabalık büyüyor, yanlış bir hamle her şeyi bitirir.",
+      "en": "A suspected BLACK WINTER member took eight hostages at a nighttime antique auction. They will only speak to someone in charge. The crowd is growing. One wrong move could end everything."
+    },
+    {
+      "tr": "Rehineler serbest. Rehineci teslim olurken bir isim fısıldıyor: 'Alibeyköy... yarın sabah değil, bu gece.'",
+      "en": "The hostages are free. As the hostage-taker surrenders, they whisper: 'Alibeyköy... not tomorrow morning. Tonight.'"
+    },
+    {
+      "tr": "Rehineler kurtarıldı ama rehineci çarşının dar sokaklarına karışıp kaçtı. Bıraktığı not ürkütücü: 'Baraj bu gece.'",
+      "en": "The hostages escaped, but the attacker vanished into the bazaar's narrow streets. Their note is chilling: 'The dam. Tonight.'"
+    },
+    {
+      "tr": "Rehineci elindeki cihazı gösteriyor: 'Bir adım daha atarsanız çarşı havaya uçar!'",
+      "en": "The hostage-taker shows a device: 'One more step and the bazaar blows up!'"
+    },
+    {
+      "tr": "Güvenini kazan, konuşmaya devam et",
+      "en": "Earn their trust and keep talking"
+    },
+    {
+      "tr": "Rehineci cihazı indirdi. Konuşmaya hazır.",
+      "en": "The hostage-taker lowered the device. They are ready to talk."
+    },
+    {
+      "tr": "Rehineci daha da gerildi, bir rehineyi önüne çekti.",
+      "en": "The attacker grew more nervous and pulled a hostage in front of them."
+    },
+    {
+      "tr": "Cihazı uzaktan etkisiz hale getir",
+      "en": "Disable the device remotely"
+    },
+    {
+      "tr": "Cihaz sessizce kapandı. Rehineci bunu fark etmedi bile.",
+      "en": "The device shut down quietly. The attacker did not even notice."
+    },
+    {
+      "tr": "Cihaz kısa devre yaptı, küçük bir patlama oldu.",
+      "en": "The device shorted out and caused a small explosion."
+    },
+    {
+      "tr": "Fark ettirmeden arkasına geç",
+      "en": "Slip behind the attacker"
+    },
+    {
+      "tr": "Kubbelerin gölgesinden yaklaşıldı, cihaz elinden alındı.",
+      "en": "The team approached through the shadows and took the device."
+    },
+    {
+      "tr": "Fark edildin. Rehineci panikledi.",
+      "en": "You were spotted. The attacker panicked."
+    },
+    {
+      "tr": "Fırtına Barajı",
+      "en": "Storm Dam"
+    },
+    {
+      "tr": "Alibeyköy Barajı · Eyüpsultan",
+      "en": "Alibeyköy Dam · Eyüpsultan"
+    },
+    {
+      "tr": "Şiddetli fırtına sırasında barajın kapak kontrol sistemi sabote edildi. Kapaklar kendi kendine açılıyor ve Alibeyköy deresi boyunca mahalleler sular altında kalmak üzere. Hem sistemi geri almak hem de kapakları elle tutmak gerekiyor.",
+      "en": "During a violent storm, the dam gate controls were sabotaged. The gates are opening on their own. Neighborhoods along the Alibeyköy stream are about to flood. Restore the system and hold the gates manually."
+    },
+    {
+      "tr": "Kapaklar kapandı, mahalleler kurtuldu. Kontrol sistemine bırakılmış son bir mesaj var: 'Kule şehri karanlığa gömecek.'",
+      "en": "The gates are closed and the neighborhoods are safe. One final message remains in the control system: 'The tower will bury the city in darkness.'"
+    },
+    {
+      "tr": "Kapaklardan biri kapatılamadı. Dere yatağında tahliye sürüyor. Sistemde bir mesaj bulundu: 'Kule şehri karanlığa gömecek.'",
+      "en": "One gate could not be closed. Evacuation along the stream continues. A message was found in the system: 'The tower will bury the city in darkness.'"
+    },
+    {
+      "tr": "Kontrol odasının elektriği kesildi ve 3 numaralı kapak tamamen açılmak üzere!",
+      "en": "The control room lost power, and gate number three is about to open completely!"
+    },
+    {
+      "tr": "Kapağı elle kapat",
+      "en": "Close the gate by hand"
+    },
+    {
+      "tr": "Dev çark santim santim döndü ve kapak kapandı.",
+      "en": "The huge wheel turned inch by inch, and the gate closed."
+    },
+    {
+      "tr": "Çark geri tepti. Ekipten biri yaralandı.",
+      "en": "The wheel kicked back. A team member was injured."
+    },
+    {
+      "tr": "Yedek jeneratörü devreye sok",
+      "en": "Start the backup generator"
+    },
+    {
+      "tr": "Işıklar geri geldi, sistem tekrar senin kontrolünde.",
+      "en": "The lights returned. The system is under your control again."
+    },
+    {
+      "tr": "Jeneratör çalışmadı. Değerli dakikalar kaybedildi.",
+      "en": "The generator failed. Precious minutes were lost."
+    },
+    {
+      "tr": "Fırtınada dayan ve kapağı kilitle",
+      "en": "Endure the storm and lock the gate"
+    },
+    {
+      "tr": "Rüzgâra ve suya rağmen kilit yerine oturdu.",
+      "en": "Despite the wind and water, the lock clicked into place."
+    },
+    {
+      "tr": "Dalga ekibi yere serdi.",
+      "en": "A wave knocked the team down."
+    },
+    {
+      "tr": "Limandaki sinyal izlenemediği için saldırganın sisteme nasıl girdiği bilinmiyor. İş daha zor.",
+      "en": "The port signal was not traced, so the entry point is unknown. The job is harder."
+    },
+    {
+      "tr": "Rehinecinin verdiği bilgi sayesinde ekip barajın zayıf noktasını önceden biliyor.",
+      "en": "The informant's tip revealed the dam's weak point in advance."
+    },
+    {
+      "tr": "KARAKIŞ",
+      "en": "BLACK WINTER"
+    },
+    {
+      "tr": "Kız Kulesi · Üsküdar",
+      "en": "Maiden's Tower · Üsküdar"
+    },
+    {
+      "tr": "Her şey buraya çıkıyor. KARAKIŞ'ın lideri Kız Kulesi'nde, iki yakanın elektrik şebekesini aynı anda çökertecek bir sinyal hazırlıyor. Kuleye ancak tekneyle ulaşılabiliyor. Bu gecenin son çağrısı. En iyi ekibini gönder.",
+      "en": "Everything leads here. BLACK WINTER's leader is at Maiden's Tower, preparing a signal to bring down the power grids on both shores. The tower can only be reached by boat. This is the final call of the night. Send your best team."
+    },
+    {
+      "tr": "Sinyal verici devre dışı. KARAKIŞ'ın lideri kulenin balkonunda, etrafı çevrilmiş halde teslim oluyor.",
+      "en": "The transmitter is disabled. BLACK WINTER's leader surrenders on the tower balcony, surrounded by the team."
+    },
+    {
+      "tr": "Sinyal gönderildi. Boğaz'ın iki yakasında ışıklar birer birer sönüyor. Lider bir sürat teknesiyle sisin içinde kayboldu.",
+      "en": "The signal was sent. Lights go out on both shores of the Bosphorus. The leader escapes into the fog on a speedboat."
+    },
+    {
+      "tr": "Lider sinyalin geri sayımını başlattı: 30 saniye! Aynı anda iki koruması iskelede ekibin önünü kesiyor.",
+      "en": "The leader starts the countdown: thirty seconds! Two guards block your team at the pier."
+    },
+    {
+      "tr": "Korumaları etkisiz hale getir",
+      "en": "Take down the guards"
+    },
+    {
+      "tr": "Korumalar yerde. Yol açık.",
+      "en": "The guards are down. The way is clear."
+    },
+    {
+      "tr": "Korumalar güçlüydü. Ekipten biri ağır darbe aldı.",
+      "en": "The guards were strong. A team member took a heavy blow."
+    },
+    {
+      "tr": "Geri sayımı durdur",
+      "en": "Stop the countdown"
+    },
+    {
+      "tr": "Geri sayım 00:03'te durdu.",
+      "en": "The countdown stopped at 00:03."
+    },
+    {
+      "tr": "Şifreleme çok güçlü, sayaç durmadı.",
+      "en": "The system resisted. The countdown kept running."
+    },
+    {
+      "tr": "Liderle yüzleş, onu vazgeçir",
+      "en": "Confront the leader and change their mind"
+    },
+    {
+      "tr": "Lider bir an tereddüt etti. O an yetti.",
+      "en": "The leader hesitated for a moment. It was enough."
+    },
+    {
+      "tr": "Lider güldü: 'Beni anlamaya çalışma.'",
+      "en": "The leader laughed: 'Do not try to understand me.'"
+    },
+    {
+      "tr": "Limanda izlenen sinyal sayesinde kulenin sistemine önceden bir arka kapı açıldı.",
+      "en": "Tracing the port signal opened an access route into the tower's system in advance."
+    },
+    {
+      "tr": "Baraj taşkını yolları kapattı. Ekip sahile zor ulaşıyor.",
+      "en": "Flooding at the dam blocked the roads. The team struggled to reach the shore."
+    },
+    {
+      "tr": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Sibernetik implantlarla ateş gücü ve uçuş.\n<b>Bilinen ayrıntılar:</b> Mühendis, eski asker.",
+      "en": "<b>Identity:</b> Classified\n<b>Power:</b> Cybernetic firepower and flight.\n<b>Known details:</b> Engineer, former soldier."
+    },
+    {
+      "tr": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Buz kontrolü, yenilenme.\n<b>Bilinen ayrıntılar:</b> Bilim insanı.",
+      "en": "<b>Identity:</b> Classified\n<b>Power:</b> Ice control, regeneration.\n<b>Known details:</b> Scientist."
+    },
+    {
+      "tr": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Sistemlere erişim, holografik saha takibi.\n<b>Bilinen ayrıntılar:</b> Hacker.",
+      "en": "<b>Identity:</b> Classified\n<b>Power:</b> System access, holographic field tracking.\n<b>Known details:</b> Hacker."
+    },
+    {
+      "tr": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Kurt ruhu, kanla yenilenme, kurt adam dönüşümü.\n<b>Bilinen ayrıntılar:</b> Arkeolog, araştırmacı.",
+      "en": "<b>Identity:</b> Classified\n<b>Power:</b> Wolf spirit, blood regeneration, werewolf transformation.\n<b>Known details:</b> Archaeologist, researcher."
+    },
+    {
+      "tr": "<b>Kimlik:</b> Gizli\n<b>Güç:</b> Nova ışınları, enerji patlamaları, uçuş.\n<b>Bilinen ayrıntılar:</b> Yıldız enerjisinden oluşan varlık.",
+      "en": "<b>Identity:</b> Classified\n<b>Power:</b> Nova beams, energy bursts, flight.\n<b>Known details:</b> An entity made of stellar energy."
+    },
+    {
+      "tr": "Oyuna Başla",
+      "en": "Start Game"
+    },
+    {
+      "tr": "Devam Et",
+      "en": "Continue"
+    },
+    {
+      "tr": "Ayarlar",
+      "en": "Settings"
+    },
+    {
+      "tr": "Oyundan Çık",
+      "en": "Quit Game"
+    },
+    {
+      "tr": "Ana Menüye Dön",
+      "en": "Main Menu"
+    },
+    {
+      "tr": "Yeniden Başlat",
+      "en": "Restart Game"
+    },
+    {
+      "tr": "Dil",
+      "en": "Language"
+    },
+    {
+      "tr": "Türkçe",
+      "en": "Türkçe"
+    },
+    {
+      "tr": "İngilizce",
+      "en": "English"
+    },
+    {
+      "tr": "Geri",
+      "en": "Back"
+    },
+    {
+      "tr": "İptal",
+      "en": "Cancel"
+    },
+    {
+      "tr": "Evet, Başlat",
+      "en": "Yes, Start"
+    },
+    {
+      "tr": "Yeni oyun mevcut kaydın yerini alacak. Devam etmek istiyor musun?",
+      "en": "A new game will replace your current save. Continue?"
+    },
+    {
+      "tr": "Son tamamlanan görev kaydedildi. Görev ortasındaki değişiklikler kaydedilmez.",
+      "en": "Progress is saved after each mission. Changes during an unfinished mission are not saved."
+    },
+    {
+      "tr": "Kayıt okunamadı. Yeni oyun başlatabilir veya yedek kaydı deneyebilirsin.",
+      "en": "The save could not be loaded. Start a new game or try the backup."
+    },
+    {
+      "tr": "Kayıt yazılamadı. Disk alanını ve klasör izinlerini kontrol et.",
+      "en": "Could not save progress. Check free disk space and folder permissions."
+    },
+    {
+      "tr": "Güç",
+      "en": "Strength"
+    },
+    {
+      "tr": "Hız",
+      "en": "Speed"
+    },
+    {
+      "tr": "Zeka",
+      "en": "Intelligence"
+    },
+    {
+      "tr": "Konuşma",
+      "en": "Speech"
+    },
+    {
+      "tr": "Dayanıklılık",
+      "en": "Endurance"
+    },
+    {
+      "tr": "GÜÇ",
+      "en": "STR"
+    },
+    {
+      "tr": "HIZ",
+      "en": "SPD"
+    },
+    {
+      "tr": "ZEK",
+      "en": "INT"
+    },
+    {
+      "tr": "KONUŞ",
+      "en": "SPE"
+    },
+    {
+      "tr": "DAY",
+      "en": "END"
+    },
+    {
+      "tr": "Hazır",
+      "en": "Ready"
+    },
+    {
+      "tr": "Görevde",
+      "en": "Deployed"
+    },
+    {
+      "tr": "Dinleniyor",
+      "en": "Resting"
+    },
+    {
+      "tr": "Yaralı",
+      "en": "Injured"
+    },
+    {
+      "tr": "Moral bozuk",
+      "en": "Demoralized"
+    },
+    {
+      "tr": "EKİPTE",
+      "en": "ASSIGNED"
+    },
+    {
+      "tr": "PERSONEL DOSYASI",
+      "en": "PERSONNEL FILE"
+    },
+    {
+      "tr": "EKİP / GEREKSİNİM",
+      "en": "TEAM / REQUIREMENTS"
+    },
+    {
+      "tr": "GÖREV SONUÇLANIYOR",
+      "en": "RESOLVING MISSION"
+    },
+    {
+      "tr": "GÖREV BAŞARILI",
+      "en": "MISSION SUCCESSFUL"
+    },
+    {
+      "tr": "GÖREV BAŞARISIZ",
+      "en": "MISSION FAILED"
+    },
+    {
+      "tr": "GÖREVİ BİTİR",
+      "en": "FINISH MISSION"
+    },
+    {
+      "tr": "GÖNDER",
+      "en": "DISPATCH"
+    },
+    {
+      "tr": "EKİBE EKLE",
+      "en": "ADD TO TEAM"
+    },
+    {
+      "tr": "EKİPTEN ÇIKAR",
+      "en": "REMOVE FROM TEAM"
+    },
+    {
+      "tr": "KAPAT",
+      "en": "CLOSE"
+    },
+    {
+      "tr": "VARDİYAYA BAŞLA",
+      "en": "START SHIFT"
+    },
+    {
+      "tr": "VARDİYA SONU",
+      "en": "SHIFT COMPLETE"
+    },
+    {
+      "tr": "YENİ VARDİYA",
+      "en": "NEW SHIFT"
+    },
+    {
+      "tr": "ŞEHİR GÜVENDE",
+      "en": "CITY SAVED"
+    },
+    {
+      "tr": "AĞIR BEDELLİ ZAFER",
+      "en": "A COSTLY VICTORY"
+    },
+    {
+      "tr": "KARANLIK GECE",
+      "en": "A DARK NIGHT"
+    },
+    {
+      "tr": "GERİ SAR",
+      "en": "REWIND"
+    },
+    {
+      "tr": "SONUCU KABUL ET",
+      "en": "ACCEPT RESULT"
+    },
+    {
+      "tr": "AKTİF ÇAĞRI",
+      "en": "ACTIVE CALL"
+    },
+    {
+      "tr": "EKİP",
+      "en": "TEAM"
+    },
+    {
+      "tr": "ANİ GELİŞME",
+      "en": "UNEXPECTED EVENT"
+    },
+    {
+      "tr": "Ani gelişme",
+      "en": "Unexpected event"
+    },
+    {
+      "tr": "UYUM:",
+      "en": "SYNERGY:"
+    },
+    {
+      "tr": "Başarı şansı",
+      "en": "Success chance"
+    },
+    {
+      "tr": "Başarı serisi",
+      "en": "Success streak"
+    },
+    {
+      "tr": "Başarılı çağrılar:",
+      "en": "Successful calls:"
+    },
+    {
+      "tr": "Başarılı",
+      "en": "Successful"
+    },
+    {
+      "tr": "Başarısız",
+      "en": "Failed"
+    },
+    {
+      "tr": "SÜPER MOD AKTİF",
+      "en": "SUPER MODE ACTIVE"
+    },
+    {
+      "tr": "Kapsama",
+      "en": "Coverage"
+    },
+    {
+      "tr": "Tavan",
+      "en": "Cap"
+    },
+    {
+      "tr": "Uyum",
+      "en": "Synergy"
+    },
+    {
+      "tr": "Ani gelişme var",
+      "en": "Unexpected event ahead"
+    },
+    {
+      "tr": "Şans",
+      "en": "Chance"
+    },
+    {
+      "tr": "Zar",
+      "en": "Roll"
+    },
+    {
+      "tr": "Zar atılmadı",
+      "en": "No roll"
+    },
+    {
+      "tr": "Ekip gönderilmedi.",
+      "en": "No team deployed."
+    },
+    {
+      "tr": "Zaman geri sarıldı.",
+      "en": "Time was rewound."
+    },
+    {
+      "tr": "Stres",
+      "en": "Stress"
+    },
+    {
+      "tr": "Seviye",
+      "en": "Level"
+    },
+    {
+      "tr": "Toplam",
+      "en": "Total"
+    },
+    {
+      "tr": "Sv ",
+      "en": "Lv "
+    },
+    {
+      "tr": " görev)",
+      "en": " missions)"
+    },
+    {
+      "tr": " yetenek puanı",
+      "en": " skill points"
+    },
+    {
+      "tr": "Harcanacak puan:",
+      "en": "Unspent points:"
+    },
+    {
+      "tr": "Bir özelliği seç (en fazla",
+      "en": "Choose a stat (maximum"
+    },
+    {
+      "tr": " kontrolü · eşik ",
+      "en": " check · target "
+    },
+    {
+      "tr": "şans",
+      "en": "chance"
+    },
+    {
+      "tr": "Nasıl müdahale edilecek? Ekipteki en uygun karakter otomatik seçilir.",
+      "en": "How will you respond? The best-suited team member is selected automatically."
+    },
+    {
+      "tr": "Ekipte zamanı geri sarabilen biri var. Görev bir kez yeniden denenebilir. Bu yetenek vardiya boyunca yalnızca bir kez kullanılabilir.",
+      "en": "A team member can rewind time. You may retry this mission once. This ability can only be used once per shift."
+    },
+    {
+      "tr": "KAĞITHANE",
+      "en": "KAĞITHANE"
+    },
+    {
+      "tr": "MARMARA DENİZİ",
+      "en": "SEA OF MARMARA"
+    },
+    {
+      "tr": "İSTANBUL BOĞAZI",
+      "en": "BOSPHORUS"
+    },
+    {
+      "tr": "KÜÇÜKÇEKMECE GÖLÜ",
+      "en": "KÜÇÜKÇEKMECE LAKE"
+    },
+    {
+      "tr": "HALİÇ",
+      "en": "GOLDEN HORN"
+    },
+    {
+      "tr": " oldu (+%",
+      "en": " reached (+%"
+    },
+    {
+      "tr": " uyumu seviye ",
+      "en": " synergy level "
+    },
+    {
+      "tr": " idi, zar ",
+      "en": "; roll: "
+    },
+    {
+      "tr": " geldi.",
+      "en": "."
+    },
+    {
+      "tr": "Nasıl oynanır: Haritadaki çağrı işaretine tıkla. Çağrı paneli açıkken alttaki kartlardan ekip kur; seçilen üye portresine tıklayarak ekipten çıkar. Hazır olduğunda GÖNDER'e bas. Mavi radar görev gereksinimini, altın alan ekip gücünü gösterir. Normal kart olağan hâlidir. Görevden dönen karakter bir çağrı dinlenir; başarısız görevden dönen yaralanır ve iki çağrı kullanılamaz. Art arda üç başarılı görev süper modu açar: ek güçler ve süper kart devreye girer; ilk başarısızlığa kadar sürer. Hayalet fiziksel olarak yaralanmaz; başarısızlık sonrası bir çağrı moralini toplar. Süper Nova yaralanmaz; süper mod dışında iki çağrı enerji yeniler. Bazı karakterlerin yetenekleri dinlenmeyi değiştirebilir. Sonuç ekranında kartın üzerine gelerek XP, stres ve durumunu gör. Çağrı paneli kapalıyken kartlara tıklayarak personel dosyasını açabilirsin.",
+      "en": "How to play: Click a call marker on the map. While the call panel is open, select heroes from the cards below; click a selected portrait to remove them. Press DISPATCH when ready. Blue shows mission requirements; gold shows team strength. The token stays inside blue: landing in the overlap means success. An event temporarily adds or removes one point from each combined team stat. Normal is the default card. Most heroes rest for one call after a mission and recover from injuries over two calls. Three consecutive successes activate super mode and its stat boosts until the next failure; super heroes do not rest. Ghost cannot be physically injured but sits out one call after failure. Iblis Kurt heals in one call. Super Nova cannot be injured and normally recharges for two calls. Hover over a result card to see XP, stress and status. When the call panel is closed, click a card to open the personnel file."
+    },
+    {
+      "tr": "KAHVE VER",
+      "en": "GIVE COFFEE"
+    },
+    {
+      "tr": "PUAN",
+      "en": "POINTS"
+    },
+    {
+      "tr": "ZORUNLU MESAİ",
+      "en": "OVERTIME"
+    },
+    {
+      "tr": "ÇAĞRIYI KAÇIR",
+      "en": "SKIP CALL"
+    },
+    {
+      "tr": "stres",
+      "en": "stress"
+    },
+    {
+      "tr": "Gönderilebilecek kimse yok. Dinlenen birine kahve verebilir ya da herkesi zorunlu mesaiye çağırabilirsin.",
+      "en": "No heroes are available. Give a resting hero coffee or recall everyone for overtime."
+    },
+    {
+      "tr": "Gönderilebilecek kimse yok.",
+      "en": "No heroes are available."
+    },
+    {
+      "tr": "İyileşiyor",
+      "en": "Recovering"
+    },
+    {
+      "tr": "MARMARA DENİZİ",
+      "en": "SEA OF MARMARA"
+    },
+    {
+      "tr": "görev)",
+      "en": "missions)"
+    },
+    {
+      "tr": "GÖREV)",
+      "en": "MISSIONS)"
+    },
+    {
+      "tr": "KARA YILDIZ",
+      "en": "BLACK STAR"
+    },
+    {
+      "tr": "DR. BUZ",
+      "en": "DR. ICE"
+    },
+    {
+      "tr": "HAYALET",
+      "en": "GHOST"
+    },
+    {
+      "tr": "İBLİS KURT",
+      "en": "DEMON WOLF"
+    },
+    {
+      "tr": "SÜPER NOVA",
+      "en": "SUPER NOVA"
+    },
+    {
+      "tr": "Seçenekler",
+      "en": "Options"
+    }
+  ]
+}

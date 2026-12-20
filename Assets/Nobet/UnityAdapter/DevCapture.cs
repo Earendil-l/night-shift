@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -21,6 +21,15 @@ namespace Nobet.UnityAdapter
         private static void Init()
         {
             string[] args = Environment.GetCommandLineArgs();
+            int menuIndex = Array.IndexOf(args, "-nobetMenuShots");
+            if (menuIndex >= 0 && menuIndex + 1 < args.Length)
+            {
+                var menuCapture = new GameObject("MenuArtCapture").AddComponent<DevCapture>();
+                menuCapture.folder = args[menuIndex + 1];
+                menuCapture.menuOnly = true;
+                DontDestroyOnLoad(menuCapture.gameObject);
+                return;
+            }
             int i = Array.IndexOf(args, "-nobetShots");
             if (i < 0 || i + 1 >= args.Length) return;
             var go = new GameObject("DevCapture");
@@ -31,14 +40,19 @@ namespace Nobet.UnityAdapter
         private IEnumerator Start()
         {
             Directory.CreateDirectory(folder);
+            if (menuOnly) { yield return CaptureMenus(); yield break; }
             yield return new WaitForSeconds(1f);
-            yield return Shot("intro");
+            yield return Shot("main_menu");
 
             var controller = FindAnyObjectByType<DispatchController>();
-            var game = controller != null ? controller.Game : null;
-            if (game == null) { Application.Quit(); yield break; }
-
-            game.Start();
+            if(controller==null){Application.Quit();yield break;}
+            controller.SendMessage("EnterGame");
+            controller.SendMessage("NewGame");
+            yield return new WaitForSeconds(.3f);
+            yield return Shot("intro");
+            var game=controller.Game;
+            if(game==null){Application.Quit();yield break;}
+            controller.SendMessage("CloseModal");
             yield return new WaitForSeconds(0.4f);
             yield return Shot("m1_planning");
 
@@ -131,6 +145,50 @@ namespace Nobet.UnityAdapter
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"{++shot:00}_{name}.png"));
             yield return null;
             yield return null;
+        }
+
+        private bool menuOnly;
+        private IEnumerator CaptureMenus()
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            var controller = FindAnyObjectByType<DispatchController>();
+            var report = new System.Text.StringBuilder();
+            bool passed = controller != null;
+            try
+            {
+                foreach (var size in new[] { new Vector2Int(1920,1080), new Vector2Int(1280,800) })
+                {
+                    Screen.SetResolution(size.x,size.y,FullScreenMode.Windowed);
+                    yield return new WaitForSecondsRealtime(.6f);
+                    foreach (string ending in new[] { "start", "ending_good", "ending_mixed", "ending_bad" })
+                    {
+                        controller.SendMessage("ShowMainMenuWithArt",ending);
+                        yield return new WaitForSecondsRealtime(.25f);
+                        Canvas.ForceUpdateCanvases();
+                        var art = Resources.FindObjectsOfTypeAll<UnityEngine.UI.RawImage>()
+                            .FirstOrDefault(x => x.name == "MenuArt" && x.gameObject.activeInHierarchy);
+                        var texture = Resources.Load<Texture2D>("Menu/"+ending);
+                        bool ok = art != null && texture != null && art.texture == texture;
+                        if(ok) {
+                            var corners = new Vector3[4]; art.rectTransform.GetWorldCorners(corners);
+                            var canvas=art.GetComponentInParent<Canvas>();
+                            var screenCorners=new Vector3[4]; ((RectTransform)canvas.transform).GetWorldCorners(screenCorners);
+                            ok=corners[0].x<=screenCorners[0].x+.5f && corners[0].y<=screenCorners[0].y+.5f
+                                && corners[2].x>=screenCorners[2].x-.5f && corners[2].y>=screenCorners[2].y-.5f;
+                        }
+                        passed &= ok;
+                        report.AppendLine(ending+" "+Screen.width+"x"+Screen.height+" "+(ok?"PASS":"FAIL")
+                            +" texture="+(texture==null?"missing":texture.width+"x"+texture.height));
+                        yield return Shot(ending+"_"+size.x+"x"+size.y);
+                    }
+                }
+            }
+            finally
+            {
+                report.AppendLine("No ending preference, gameplay or checkpoint modified.");
+                File.WriteAllText(Path.Combine(folder,"menu-art-checks.txt"),report.ToString());
+            }
+            Application.Quit(passed?0:1);
         }
     }
 }

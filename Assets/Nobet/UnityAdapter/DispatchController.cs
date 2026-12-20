@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Linq;
 using Nobet.Core.Dispatching;
 using Nobet.Core.Heroes;
@@ -19,7 +19,7 @@ namespace Nobet.UnityAdapter
     /// call panel float over it); the bottom third is a translucent section holding large,
     /// portrait-only hero cards. Clicking a card opens a centred hero window with one tab per hero.
     /// </summary>
-    public sealed class DispatchController : MonoBehaviour
+    public sealed partial class DispatchController : MonoBehaviour
     {
         private const float StripFraction = 1f / 3f;   // bottom third of the screen = hero cards
         private const float TopBarHeight = 56f;
@@ -49,30 +49,40 @@ namespace Nobet.UnityAdapter
         private RectTransform detailLayer;
         private RectTransform detailWindow;
         private RectTransform modalLayer;
-        private Text topMission;
         private Text topClock;
-        private Text topScore;
         private Text topCoffee;
 
         private Hero selectedHero;
         private bool callPanelOpen = false;
-        private bool callOnRight;
+
         private bool travelling;
 
         private void Start()
         {
             BuildShell();
-            NewGame();
+            BuildMenus();
+            ShowMainMenu();
         }
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) && selectedHero != null) SelectHero(null);
+            if(saveError!=null && !settingsOpen){var message=saveError;saveError=null;ShowNotice(message);}
+            if(Input.GetKeyDown(KeyCode.Escape)){
+                if(settingsOpen){if(optionsOpen)OptionsBack();else CloseSettings();}
+                else if(!inMainMenu && selectedHero!=null)SelectHero(null);
+                else OpenSettings();
+            }
         }
 
         // ================================================================== setup
 
         private void NewGame()
+        {
+            CloseSettings();StopAllCoroutines();travelling=false;
+            UiKit.Clear(modalLayer);CreateGame();game.Start();ShowIntro();
+        }
+
+        private void CreateGame()
         {
             var roster = ContentLoader.LoadHeroes();
             var campaign = ContentLoader.LoadCampaign();
@@ -81,18 +91,20 @@ namespace Nobet.UnityAdapter
             if (game != null)
             {
                 game.PhaseChanged -= OnPhaseChanged;
-                game.TeamChanged -= RefreshAll;
+                game.TeamChanged -= OnTeamUpdate;
+                game.MissionResolved -= OnMissionCheckpoint;
             }
 
             game = DispatchGame.FromContent(campaign, roster);
             game.PhaseChanged += OnPhaseChanged;
-            game.TeamChanged += RefreshAll;
+            game.TeamChanged += OnTeamUpdate;
+            game.MissionResolved += OnMissionCheckpoint;
 
             selectedHero = null;
             callPanelOpen = false;
             UiKit.Clear(travelLayer);
+            animatedDebrief=null;
             RefreshAll();
-            ShowIntro();
         }
 
         private void BuildShell()
@@ -116,7 +128,8 @@ namespace Nobet.UnityAdapter
             var call = UiKit.Glass("CallPanel", root, Palette.Panel);
             callPanel = call.rectTransform;
             callContent = UiKit.Node("Content", callPanel).Stretch(18, 14, 18, 14);
-            UiKit.VList(callContent, 5);
+            call.color = Color.clear;
+            foreach (var effect in call.GetComponents<BaseMeshEffect>()) effect.enabled = false;
 
             // Bottom third: translucent section with the hero cards
             var strip = UiKit.Panel("CardSection", root, Color.clear);
@@ -195,25 +208,18 @@ namespace Nobet.UnityAdapter
 
         private void BuildTopBar()
         {
-            var top = UiKit.Glass("TopBar", root);
-            var trt = top.rectTransform;
-            trt.anchorMin = new Vector2(0, 1);
-            trt.anchorMax = new Vector2(1, 1);
-            trt.pivot = new Vector2(0.5f, 1);
-            trt.sizeDelta = new Vector2(0, TopBarHeight);
-            trt.anchoredPosition = Vector2.zero;
-            UiKit.HList(top, 28, 0, TextAnchor.MiddleLeft).padding = new RectOffset(26, 26, 0, 0);
-
-            UiKit.Label(top.transform, UiKit.Colorize("NIGHT SHIFT", Palette.Accent) + UiKit.Colorize("   HERO DISPATCH · İSTANBUL", Palette.TextDim),
-                24, Palette.Text, TextAnchor.MiddleLeft, FontStyle.Bold).Size(560, TopBarHeight);
-            topMission = UiKit.Label(top.transform, "", 21, Palette.Text, TextAnchor.MiddleCenter, FontStyle.Bold);
-            topMission.Size(flexW: 1, height: TopBarHeight);
-            topClock = UiKit.Label(top.transform, "", 21, Palette.Text, TextAnchor.MiddleRight, FontStyle.Bold);
-            topClock.Size(110, TopBarHeight);
-            topScore = UiKit.Label(top.transform, "", 19, Palette.TextDim, TextAnchor.MiddleRight);
-            topScore.Size(170, TopBarHeight);
-            topCoffee = UiKit.Label(top.transform, "", 19, Palette.Warn, TextAnchor.MiddleRight, FontStyle.Bold);
-            topCoffee.Size(120, TopBarHeight);
+            var hud = UiKit.Node("CornerHUD", root);
+            hud.anchorMin = hud.anchorMax = hud.pivot = Vector2.zero;
+            hud.anchoredPosition = new Vector2(22, 18);
+            hud.sizeDelta = new Vector2(205, 44);
+            UiKit.HList(hud, 10);
+            topClock = UiKit.Label(hud, "", 22, Palette.Text, TextAnchor.MiddleLeft, FontStyle.Bold);
+            topClock.Size(90,44);
+            var cup = UiKit.Node("CoffeeCup", hud);
+            cup.Size(34,40);
+            cup.gameObject.AddComponent<CoffeeGlyph>().raycastTarget = false;
+            topCoffee = UiKit.Label(hud, "", 21, Palette.Warn, TextAnchor.MiddleLeft, FontStyle.Bold);
+            topCoffee.Size(55,44);
         }
 
         // ================================================================== observer callbacks
@@ -227,12 +233,15 @@ namespace Nobet.UnityAdapter
                 CloseModal();
             }
             RefreshAll();
+            if(phase==GamePhase.Planning)SaveCheckpoint();
             switch (phase)
             {
                 case GamePhase.Disruption: ShowDisruption(); break;
                 case GamePhase.RewindOffer: ShowRewindOffer(); break;
                 case GamePhase.Debrief: ShowDebrief(); break;
-                case GamePhase.CampaignEnd: ShowEnding(); break;
+                case GamePhase.CampaignEnd:
+                    PlayerPrefs.SetString("nightshift.ending",game.Ending==CampaignEnding.Good?"ending_good":game.Ending==CampaignEnding.Mixed?"ending_mixed":"ending_bad");PlayerPrefs.Save();
+                    SaveCheckpoint();ShowEnding();break;
             }
         }
 
@@ -250,14 +259,9 @@ namespace Nobet.UnityAdapter
 
         private void RefreshTopBar()
         {
-            var m = game.CurrentMission;
-            topMission.text = m == null
-                ? game.Title
-                : $"ÇAĞRI {game.MissionNumber}/{game.MissionCount}  ·  {m.Title.ToUpper(Tr)}";
             int minutes = game.StartHour * 60 + Mathf.Max(0, game.MissionNumber - 1) * 70;
             topClock.text = $"{(minutes / 60) % 24:00}:{minutes % 60:00}";
-            topScore.text = $"Başarılı {game.Successes}/{game.Completed.Count}";
-            topCoffee.text = $"KAHVE ×{game.Coffee.Remaining}";
+            topCoffee.text = $"×{game.Coffee.Remaining}";
         }
 
         // ================================================================== map markers
@@ -317,6 +321,16 @@ namespace Nobet.UnityAdapter
             var tagText = UiKit.Label(tag.transform,
                 $"<b>{m.Title.ToUpper(Tr)}</b>\n<size=12>{m.Location}</size>", 15, Palette.Text, TextAnchor.MiddleLeft);
             tagText.rectTransform.Stretch(12, 4, 8, 4);
+            var measure=new TextGenerationSettings { font=UiKit.Font,fontSize=15,fontStyle=FontStyle.Bold,
+                richText=true,scaleFactor=1,lineSpacing=1,generateOutOfBounds=true };
+            var generator=new TextGenerator();
+            float titleWidth=generator.GetPreferredWidth(L10n.Text(m.Title.ToUpper(Tr)),measure);
+            measure.fontSize=12;measure.fontStyle=FontStyle.Normal;
+            float locationWidth=generator.GetPreferredWidth(L10n.Text(m.Location),measure);
+            tag.rectTransform.sizeDelta=new Vector2(Mathf.Max(titleWidth,locationWidth)+26,46);
+            var hover=core.gameObject.AddComponent<CallMarkerHover>();hover.Tooltip=tag.gameObject;
+            tag.gameObject.SetActive(false);
+
         }
 
         // ================================================================== hero cards (bottom third)
@@ -355,18 +369,6 @@ namespace Nobet.UnityAdapter
                 o.effectColor = selected ? Color.white : SuperColor;
                 o.effectDistance = new Vector2(3, -3);
             }
-            if (superCard)
-            {
-                var tag = UiKit.Panel("SuperTag", card.transform, SuperColor);
-                var trt = tag.rectTransform;
-                trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 1);
-                trt.pivot = new Vector2(0.5f, 0.5f);
-                trt.sizeDelta = new Vector2(96, 24);
-                trt.anchoredPosition = Vector2.zero;
-                tag.raycastTarget = false;
-                UiKit.Label(tag.transform, "SÜPER", 15, Palette.Background, TextAnchor.MiddleCenter, FontStyle.Bold).rectTransform.Stretch();
-            }
-
             // Heroes who can't be sent: light dim (so the injured art stays visible) + a band with the reason.
             if (!hero.IsAvailable && !assigned)
             {
@@ -386,22 +388,6 @@ namespace Nobet.UnityAdapter
                 UiKit.Label(band.transform, shortText, 17, Labels.ConditionColor(hero.Condition), TextAnchor.MiddleCenter, FontStyle.Bold)
                     .rectTransform.Stretch();
             }
-            if (assigned)
-            {
-                var badge = UiKit.Dot("Assigned", card.transform, tint, 22);
-                badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(1, 1);
-                badge.rectTransform.anchoredPosition = new Vector2(-20, -20);
-                badge.raycastTarget = false;
-            }
-            if (hero.UnspentPoints > 0)
-            {
-                var pts = UiKit.Dot("Points", card.transform, Palette.Good, 26);
-                pts.rectTransform.anchorMin = pts.rectTransform.anchorMax = new Vector2(0, 1);
-                pts.rectTransform.anchoredPosition = new Vector2(20, -20);
-                pts.raycastTarget = false;
-                UiKit.Label(pts.transform, "+", 19, Palette.Background, TextAnchor.MiddleCenter, FontStyle.Bold).rectTransform.Stretch();
-            }
-
             var btn = card.gameObject.AddComponent<Button>();
             btn.targetGraphic = card;
             btn.onClick.AddListener(() => {
@@ -543,50 +529,88 @@ namespace Nobet.UnityAdapter
             callPanel.gameObject.SetActive(show);
             if (!show) return;
 
-            // One centered mission dossier, with the roster below remaining clickable.
-            callPanel.anchorMin = callPanel.anchorMax = new Vector2(.5f, .5f);
-            callPanel.pivot = new Vector2(.5f, .5f);
-            callPanel.sizeDelta = new Vector2(740f, 610f);
-            callPanel.anchoredPosition = new Vector2(0, 135f);
+            callPanel.anchorMin = callPanel.anchorMax = new Vector2(.5f,.5f);
+            callPanel.pivot = new Vector2(.5f,.5f);
+            callPanel.sizeDelta = new Vector2(940f, 540f);
+            callPanel.anchoredPosition = new Vector2(0, 110f);
+            var storyBox = UiKit.Glass("MissionStory",callContent,Palette.PanelSolid);
+            storyBox.rectTransform.anchorMin = new Vector2(0,1);
+            storyBox.rectTransform.anchorMax = new Vector2(.5f,1);
+            storyBox.rectTransform.pivot = new Vector2(.5f,1);
+            storyBox.rectTransform.offsetMin = new Vector2(0,-280);
+            storyBox.rectTransform.offsetMax = new Vector2(-3,0);
+            var storyViewport = UiKit.Node("StoryViewport",storyBox.transform).Stretch(18,14,18,14);
+            storyViewport.gameObject.AddComponent<RectMask2D>();
+            var scroll = storyViewport.gameObject.AddComponent<ScrollRect>();
+            storyViewport.gameObject.AddComponent<Image>().color=Color.clear;
+            scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity=22;
+            var story = UiKit.Node("Story",storyViewport);
+            story.anchorMin=new Vector2(0,1);story.anchorMax=Vector2.one;story.pivot=new Vector2(.5f,1);
+            story.offsetMin=story.offsetMax=Vector2.zero;
+            UiKit.VList(story,6);
+            story.gameObject.AddComponent<ContentSizeFitter>().verticalFit=ContentSizeFitter.FitMode.PreferredSize;
+            scroll.viewport=storyViewport;scroll.content=story;
+            var radarBox = UiKit.Glass("RequirementsBox",callContent,Palette.PanelSolid);
+            radarBox.rectTransform.anchorMin = new Vector2(.5f,1);
+            radarBox.rectTransform.anchorMax = new Vector2(1,1);
+            radarBox.rectTransform.offsetMin = new Vector2(3,-280);
+            radarBox.rectTransform.offsetMax = Vector2.zero;
+            var requirements = UiKit.Node("Requirements",radarBox.transform).Stretch(18,12,18,12);
+            UiKit.VList(requirements,4);
+            int capacity = Mathf.Clamp(m.Slots,1,5);
+            float teamWidth = capacity*112+24;
+            var teamBox = UiKit.Glass("TeamSelectionBox",callContent,Palette.PanelSolid);
+            teamBox.rectTransform.anchorMin=teamBox.rectTransform.anchorMax=new Vector2(.5f,1);
+            teamBox.rectTransform.pivot=new Vector2(.5f,1);
+            teamBox.rectTransform.sizeDelta=new Vector2(teamWidth,180);
+            teamBox.rectTransform.anchoredPosition=new Vector2(0,-286);
+            var teamContent=UiKit.Node("TeamContent",teamBox.transform).Stretch(14,10,14,10);
+            UiKit.VList(teamContent,6);
 
-            var head = UiKit.Node("Head", callContent);
+            var head = UiKit.Node("Head", story);
             head.Size(height: 22);
             UiKit.HList(head, 8);
             UiKit.Label(head, $"AKTİF ÇAĞRI  ·  {game.MissionNumber}/{game.MissionCount}", 14, Palette.Accent, TextAnchor.MiddleLeft, FontStyle.Bold).Size(flexW: 1, height: 22);
             UiKit.Button(head, "×", Palette.PanelLight, () => { callPanelOpen = false; RefreshCallPanel(); }, 16).Size(30, 22);
 
-            UiKit.Label(callContent, m.Title, 30, Palette.Text, TextAnchor.UpperLeft, FontStyle.Bold).Size(height: 36);
-            UiKit.Label(callContent, m.Location, 15, Palette.TextDim).Size(height: 22);
-            UiKit.Label(callContent, m.Briefing, 15, Palette.Text).Size(height: 60);
-            foreach (var note in m.BriefingNotes) UiKit.Label(callContent, "» " + note, 13, Palette.Warn).Size(height: 20);
+            UiKit.Label(story, m.Title, 30, Palette.Text, TextAnchor.UpperLeft, FontStyle.Bold).Size(height: 36);
+            UiKit.Label(story, m.Location, 15, Palette.TextDim).Size(height: 22);
+            UiKit.Label(story, m.Briefing, 15, Palette.Text);
+            foreach (var note in m.BriefingNotes) UiKit.Label(story, "» " + note, 13, Palette.Warn);
 
             var preview = game.PreviewChance();
-            UiKit.Label(callContent, "EKİP / GEREKSİNİM", 12, Palette.TextDim, TextAnchor.LowerLeft, FontStyle.Bold).Size(height: 18);
-            foreach (var s in StatBlock.All)
-            {
-                int need = m.Requirements[s];
-                int have = preview.TeamStats[s];
-                var row = UiKit.Node("Req_" + s, callContent);
-                row.Size(height: 19);
-                UiKit.HList(row, 10);
-                UiKit.Label(row, Labels.Long(s), 14, Labels.StatColor(s), TextAnchor.MiddleLeft, FontStyle.Bold).Size(100, 19);
-                var color = have >= need ? Palette.Good : (have > 0 ? Palette.Warn : Palette.Stroke);
-                UiKit.Bar(row, have / 10f, color, 7, need / 10f, Palette.Text);
-                UiKit.Label(row, need == 0 ? $"{have}/–" : $"{have}/{need}", 14, have >= need ? Palette.Good : Palette.Text, TextAnchor.MiddleRight, FontStyle.Bold).Size(46, 19);
+            UiKit.Label(requirements, "EKİP / GEREKSİNİM", 12, Palette.TextDim, TextAnchor.LowerLeft, FontStyle.Bold).Size(height: 18);
+            var radarHost = UiKit.Node("TeamRadarHost", requirements);
+            radarHost.Size(height: 185, flexW: 1);
+            var chart = UiKit.Node("TeamRadar", radarHost);
+            chart.anchorMin = chart.anchorMax = new Vector2(.5f,.5f);
+            chart.sizeDelta = new Vector2(320,185);
+            var radar = chart.gameObject.AddComponent<StatRadar>();
+            var axes = new[] { StatType.Force, StatType.Speed, StatType.Charisma, StatType.Intellect, StatType.Grit };
+            radar.SetValues(axes.Select(stat => (float)preview.TeamStats[stat]).ToArray());
+            radar.SetRequirements(axes.Select(stat => (float)m.Requirements[stat]).ToArray());
+            for(int i=0;i<axes.Length;i++){
+                var direction=StatRadar.Axis(i);
+                var text=UiKit.Label(chart,Labels.Long(axes[i]),14,Palette.Text,TextAnchor.MiddleCenter);
+                text.rectTransform.anchorMin=text.rectTransform.anchorMax=new Vector2(.5f,.5f);
+                text.rectTransform.sizeDelta=new Vector2(135,24);
+                text.rectTransform.anchoredPosition=new Vector2(direction.x*145,direction.y*80);
             }
 
-            UiKit.Label(callContent, $"EKİP  {game.Team.Count}/{m.Slots}   ·   Karttan ekle · Üye portresinden çıkar", 12, Palette.TextDim, TextAnchor.LowerLeft, FontStyle.Bold).Size(height: 18);
-            var slots = UiKit.Node("Slots", callContent);
-            slots.Size(height: 60);
-            UiKit.HList(slots, 8);
+
+            UiKit.Label(teamContent, $"EKİP  {game.Team.Count}/{m.Slots}", 12, Palette.TextDim, TextAnchor.LowerLeft, FontStyle.Bold).Size(height: 18);
+            var slots = UiKit.Node("Slots", teamContent);
+            slots.Size(height: 130);
+            UiKit.HList(slots, 10, 0, TextAnchor.MiddleCenter);
             for (int i = 0; i < m.Slots; i++)
             {
                 if (i < game.Team.Count)
                 {
                     var hero = game.Team[i];
                     var frame = UiKit.Panel("Slot", slots, Palette.Hex(hero.ColorHex));
-                    frame.Size(48, 60);
-                    UiKit.FillPortrait(frame.rectTransform, PortraitProvider.KeyFor(hero), hero.Codename.Substring(0, 1), 2, 48f / 60f);
+                    frame.Size(100, 130);
+                    UiKit.FillPortrait(frame.rectTransform, PortraitProvider.KeyFor(hero), L10n.Text(hero.Codename).Substring(0, 1), 2, 100f / 130f);
                     var b = frame.gameObject.AddComponent<Button>();
                     b.targetGraphic = frame;
                     b.onClick.AddListener(() => game.ToggleHero(hero));
@@ -594,7 +618,7 @@ namespace Nobet.UnityAdapter
                 else
                 {
                     var empty = UiKit.Panel("Empty", slots, Palette.PanelLight);
-                    empty.Size(48, 60);
+                    empty.Size(100, 130);
                     UiKit.Label(empty.transform, "+", 22, Palette.TextDim, TextAnchor.MiddleCenter).rectTransform.Stretch();
                 }
             }
@@ -605,8 +629,8 @@ namespace Nobet.UnityAdapter
                 string hint = game.Coffee.Remaining > 0 && game.Heroes.Any(h => game.CanUseCoffee(h))
                     ? "Gönderilebilecek kimse yok. Dinlenen birine kahve verebilir ya da herkesi zorunlu mesaiye çağırabilirsin."
                     : "Gönderilebilecek kimse yok.";
-                UiKit.Label(callContent, hint, 13, Palette.Warn);
-                var fallback = UiKit.Node("Fallback", callContent);
+                UiKit.Label(story, hint, 12, Palette.Warn).Size(height:40);
+                var fallback = UiKit.Node("Fallback", story);
                 fallback.Size(height: 40);
                 UiKit.HList(fallback, 10).childForceExpandWidth = true;
                 if (game.CanRecallResting)
@@ -615,25 +639,32 @@ namespace Nobet.UnityAdapter
                     UiKit.Button(fallback, "ÇAĞRIYI KAÇIR", Palette.AccentDark, () => game.Forfeit(), 15).Size(flexW: 1, height: 40);
             }
 
-            UiKit.Node("ActionSpacer", callContent).Size(flexH: 1);
 
-            // Chance + actions on one row.
-            var bottom = UiKit.Node("Bottom", callContent);
-            bottom.Size(height: 54);
-            UiKit.HList(bottom, 10);
+
+            var metrics = UiKit.Node("RadarMetrics", radarBox.transform);
+            metrics.anchorMin = new Vector2(0,0); metrics.anchorMax = new Vector2(1,0);
+            metrics.pivot = new Vector2(.5f,0); metrics.sizeDelta = new Vector2(-32,58);
+            metrics.anchoredPosition = new Vector2(0,10);
             bool any = game.Team.Count > 0;
             var chanceColor = preview.FinalChance >= 75 ? Palette.Good : preview.FinalChance >= 45 ? Palette.Warn : Palette.Bad;
-            UiKit.Label(bottom, any ? $"%{preview.FinalChance}" : "%–", 38, any ? chanceColor : Palette.Stroke, TextAnchor.MiddleLeft, FontStyle.Bold).Size(96, 54);
+            var chanceLabel = UiKit.Label(metrics, any ? $"%{preview.FinalChance}" : "%–", 26, any ? chanceColor : Palette.Stroke, TextAnchor.MiddleLeft, FontStyle.Bold);
+            chanceLabel.rectTransform.anchorMin=chanceLabel.rectTransform.anchorMax=Vector2.zero;
+            chanceLabel.rectTransform.pivot=Vector2.zero;
+            chanceLabel.rectTransform.sizeDelta=new Vector2(130,54);
+            chanceLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            chanceLabel.verticalOverflow = VerticalWrapMode.Truncate;
             string detail = any
                 ? $"Kapsama %{preview.CoveragePercent}" + (preview.SynergyBonus > 0 ? $"\nUyum +%{preview.SynergyBonus}" : "") + $"\nTavan %{preview.Cap}"
                 : "Başarı şansı";
             if (m.HasDisruption) detail += "\n" + UiKit.Colorize("Ani gelişme var", Palette.Warn);
-            UiKit.Label(bottom, detail, 12, Palette.TextDim, TextAnchor.MiddleLeft).Size(flexW: 1, height: 54);
-            var undo = UiKit.Button(bottom, "GERİ AL", Palette.PanelLight, () => game.Undo(), 15);
-            undo.Size(96, 46);
-            undo.interactable = game.CanUndo;
-            var go = UiKit.Button(bottom, "GÖNDER", Palette.Accent, DispatchWithTravel, 20);
-            go.Size(150, 46);
+            var details=UiKit.Label(metrics,detail,12,Palette.TextDim,TextAnchor.LowerRight);
+            details.rectTransform.anchorMin=new Vector2(.38f,0);details.rectTransform.anchorMax=Vector2.one;
+            details.rectTransform.offsetMin=details.rectTransform.offsetMax=Vector2.zero;
+            var bottom=UiKit.Node("SendRow",callContent);
+            bottom.anchorMin=bottom.anchorMax=new Vector2(.5f,1);bottom.pivot=new Vector2(.5f,1);
+            bottom.sizeDelta=new Vector2(120,38);bottom.anchoredPosition=new Vector2(0,-472);
+            var go=UiKit.Button(bottom,"GÖNDER",Palette.Accent,DispatchWithTravel,17);
+            go.GetComponent<RectTransform>().Stretch();
             go.interactable = game.CanDispatch;
         }
 
@@ -677,7 +708,9 @@ namespace Nobet.UnityAdapter
             {
                 var dot = UiKit.Dot("Token_" + hero.Id, travelLayer, Palette.Hex(hero.ColorHex), 22);
                 dot.raycastTarget = false;
-                UiKit.Label(dot.transform, hero.Codename.Substring(0, 1), 13, Palette.Background, TextAnchor.MiddleCenter, FontStyle.Bold).rectTransform.Stretch();
+                var initial=UiKit.Label(dot.transform, "", 13, Palette.Background, TextAnchor.MiddleCenter, FontStyle.Bold);
+                initial.GetComponent<LocalizedLabel>().BindInitial(hero.Codename);
+                initial.rectTransform.Stretch();
                 return dot.rectTransform;
             }).ToList();
 
@@ -740,10 +773,9 @@ namespace Nobet.UnityAdapter
             var box = OpenModal(1000);
             Para(box, game.Title, 44, Palette.Text, FontStyle.Bold);
             Para(box, game.Intro, 22, Palette.Text);
-            Para(box, "Nasıl oynanır: Haritada yanıp sönen işaret aktif çağrıdır; tıklayınca görev paneli açılır. Alttaki kartlara tıklayıp karakter dosyasına bak, " +
-                      "oklarla diğer karakterlere geç ve \"Ekibe ekle\" ile ekibi kur, ardından GÖNDER'e bas. Ekip, çağrının gereksinimlerini ne kadar karşılarsa başarı şansı o kadar artar. " +
-                      "Görevden dönen karakter bir çağrı boyunca dinlenir; başarısız görevden dönen yaralanır ve iki çağrı boyunca kullanılamaz.",
-                 17, Palette.TextDim);
+            Para(box, "Nasıl oynanır: Haritadaki çağrı işaretine tıkla. Çağrı paneli açıkken alttaki kartlardan ekip kur; seçilen üye portresine tıklayarak ekipten çıkar. Hazır olduğunda GÖNDER'e bas. Mavi radar görev gereksinimini, altın alan ekip gücünü gösterir. " +
+                      "Normal kart olağan hâlidir. Görevden dönen karakter bir çağrı dinlenir; başarısız görevden dönen yaralanır ve iki çağrı kullanılamaz. Art arda üç başarılı görev süper modu açar: ek güçler ve süper kart devreye girer; ilk başarısızlığa kadar sürer. Hayalet fiziksel olarak yaralanmaz; başarısızlık sonrası bir çağrı moralini toplar. Süper Nova yaralanmaz; süper mod dışında iki çağrı enerji yeniler. Bazı karakterlerin yetenekleri dinlenmeyi değiştirebilir. " +
+                      "Sonuç ekranında kartın üzerine gelerek XP, stres ve durumunu gör. Çağrı paneli kapalıyken kartlara tıklayarak personel dosyasını açabilirsin.",17,Palette.TextDim);
             UiKit.Button(box, "VARDİYAYA BAŞLA", Palette.Accent, () => { CloseModal(); game.Start(); }, 24).Size(height: 64);
         }
 
@@ -786,63 +818,112 @@ namespace Nobet.UnityAdapter
             UiKit.Button(row, "SONUCU KABUL ET", Palette.PanelLight, () => game.AcceptFailure(), 20).Size(flexW: 1, height: 64);
         }
 
+        private MissionResult animatedDebrief;
+
         private void ShowDebrief()
         {
             var r = game.LastResult;
             if (r == null) return;
-            var box = OpenModal(1100);
+            CloseModal();
+            detailLayer.gameObject.SetActive(false);
+            var overlay = UiKit.Panel("ResultOverlay", modalLayer, Palette.Overlay);
+            overlay.rectTransform.Stretch();
+            var layout = UiKit.Node("ResultLayout", overlay.transform);
+            layout.anchorMin = layout.anchorMax = layout.pivot = new Vector2(.5f,.5f);
+            layout.sizeDelta = new Vector2(1000,690);
 
-            Para(box, r.Success ? "GÖREV BAŞARILI" : "GÖREV BAŞARISIZ", 38, r.Success ? Palette.Good : Palette.Bad, FontStyle.Bold);
-            Para(box, $"{r.Mission.Title} · {r.Mission.Location}  ·  Şans %{r.Breakdown.FinalChance}, zar {r.Roll}" + (r.WasRewound ? "  ·  (zaman geri sarıldı)" : ""), 17, Palette.TextDim);
-            if (r.Disruption != null)
-                Para(box, $"Ani gelişme ({r.Disruption.Handler?.Codename}): {r.Disruption.Text}", 18, r.Disruption.Success ? Palette.Good : Palette.Warn);
-            Para(box, r.Text, 20, Palette.Text);
+            var story = UiKit.Glass("OutcomeStory",layout,Palette.PanelSolid).rectTransform;
+            story.anchorMin = new Vector2(0,1); story.anchorMax = new Vector2(.5f,1);
+            story.offsetMin = new Vector2(0,-280); story.offsetMax = new Vector2(-3,0);
+            var viewport=UiKit.Node("Viewport",story).Stretch(18,16,18,16);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var content=UiKit.Node("Content",viewport);
+            content.anchorMin=new Vector2(0,1);content.anchorMax=Vector2.one;content.pivot=new Vector2(.5f,1);
+            content.sizeDelta=Vector2.zero;
+            UiKit.VList(content,9).childForceExpandWidth=true;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit=ContentSizeFitter.FitMode.PreferredSize;
+            var scroll=story.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;
+            scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;
+            var title=Para(content,"GÖREV SONUÇLANIYOR",28,Palette.TextDim,FontStyle.Bold);
+            Para(content,r.Mission.Title+" · "+r.Mission.Location,15,Palette.TextDim);
+            var narrative=UiKit.Node("Narrative",content);UiKit.VList(narrative,8).childForceExpandWidth=true;
+            if(r.WasRewound) Para(narrative,"Zaman geri sarıldı.",14,Palette.Info);
+            if(r.Disruption!=null) Para(narrative,$"Ani gelişme ({r.Disruption.Handler?.Codename}): {r.Disruption.Text}",16,r.Disruption.Success?Palette.Good:Palette.Warn);
+            Para(narrative,r.Text,17,Palette.Text);
+            foreach(var msg in r.SynergyMessages) Para(narrative,"UYUM: "+msg,14,Palette.Info);
+            var narrativeGroup=narrative.gameObject.AddComponent<CanvasGroup>();
 
-            foreach (var rep in r.Heroes) BuildHeroReport(box, rep);
-            foreach (var msg in r.SynergyMessages) Para(box, "UYUM: " + msg, 17, Palette.Info, FontStyle.Bold);
+            var chartBox=UiKit.Glass("OutcomeChart",layout,Palette.PanelSolid).rectTransform;
+            chartBox.anchorMin=new Vector2(.5f,1);chartBox.anchorMax=Vector2.one;
+            chartBox.offsetMin=new Vector2(3,-280);chartBox.offsetMax=Vector2.zero;
+            var heading=UiKit.Label(chartBox,"EKİP / GEREKSİNİM",14,Palette.TextDim,TextAnchor.UpperLeft,FontStyle.Bold);
+            heading.rectTransform.Stretch(18,16,18,242);
+            var chartHost=UiKit.Node("ChancePentagon",chartBox).Stretch(55,35,55,40);
+            var chart=chartHost.gameObject.AddComponent<OutcomePuck>();
+            var resultAxes=new[]{StatType.Force,StatType.Speed,StatType.Charisma,StatType.Intellect,StatType.Grit};
+            chart.SetStats(resultAxes.Select(stat=>(float)r.Breakdown.TeamStats[stat]).ToArray(),
+                resultAxes.Select(stat=>(float)r.Mission.Requirements[stat]).ToArray());
+            for(int i=0;i<5;i++){
+                var axis=StatRadar.Axis(i);
+                var label=UiKit.Label(chartHost,Labels.Long(resultAxes[i]),12,Palette.Text,TextAnchor.MiddleCenter);
+                label.rectTransform.anchorMin=label.rectTransform.anchorMax=new Vector2(.5f,.5f);
+                label.rectTransform.sizeDelta=new Vector2(110,20);
+                label.rectTransform.anchoredPosition=new Vector2(axis.x*140,axis.y*88);
+            }
+            var chance=UiKit.Label(chartBox,$"Şans %{r.Breakdown.FinalChance}",18,Palette.Good,TextAnchor.LowerLeft,FontStyle.Bold);
+            chance.rectTransform.Stretch(18,240,245,14);
+            var roll=UiKit.Label(chartBox,"Zar …",16,Palette.TextDim,TextAnchor.LowerRight);
+            roll.rectTransform.Stretch(245,240,18,14);
 
-            UiKit.Button(box, r.Mission.IsFinal ? "VARDİYAYI BİTİR" : "SONRAKİ ÇAĞRI", Palette.Accent, () => game.Continue(), 22).Size(height: 60);
+            int count=r.Heroes.Count;
+            var team=UiKit.Glass("ResultTeam",layout,Palette.PanelSolid).rectTransform;
+            team.anchorMin=team.anchorMax=team.pivot=new Vector2(.5f,1);
+            team.sizeDelta=new Vector2(Mathf.Max(220,count*188+Mathf.Max(0,count-1)*10+28),348);
+            team.anchoredPosition=new Vector2(0,-286);
+            var cards=UiKit.Node("ResultCards",team).Stretch(14,14,14,14);
+            UiKit.HList(cards,10,0,TextAnchor.MiddleCenter);
+            foreach(var report in r.Heroes) BuildResultCard(cards,report);
+            if(count==0) UiKit.Label(cards,"Ekip gönderilmedi.",16,Palette.TextDim,TextAnchor.MiddleCenter);
+            var teamGroup=team.gameObject.AddComponent<CanvasGroup>();
+            var finish=UiKit.Button(layout,"GÖREVİ BİTİR",Palette.Accent,()=>game.Continue(),19);
+            var finishRect=finish.GetComponent<RectTransform>();
+            finishRect.anchorMin=finishRect.anchorMax=finishRect.pivot=new Vector2(.5f,1);
+            finishRect.sizeDelta=new Vector2(190,44);finishRect.anchoredPosition=new Vector2(0,-642);
+            bool replay=animatedDebrief!=r;
+            narrativeGroup.alpha=teamGroup.alpha=replay?0:1;
+            teamGroup.blocksRaycasts=!replay;finish.interactable=!replay;
+            chart.Begin(r.Breakdown.FinalChance,r.Roll,r.Success,replay,()=>{
+                animatedDebrief=r;
+                title.text=r.Success?"GÖREV BAŞARILI":"GÖREV BAŞARISIZ";
+                title.color=r.Success?Palette.Good:Palette.Bad;
+                roll.text=r.Roll>0?$"Zar {r.Roll}":"Zar atılmadı";
+                narrativeGroup.alpha=teamGroup.alpha=1;
+                teamGroup.blocksRaycasts=true;finish.interactable=true;
+            });
         }
 
-        private void BuildHeroReport(Transform parent, HeroReport rep)
+        private void BuildResultCard(Transform parent, HeroReport rep)
         {
-            var hero = rep.Hero;
-            var row = UiKit.Panel("Report_" + hero.Id, parent, Palette.PanelLight);
-            row.Size(height: 84);
-            UiKit.HList(row, 14, 8);
-            var frame = UiKit.Panel("Portrait", row.transform, Palette.Hex(hero.ColorHex));
-            frame.Size(54, 68);
-            UiKit.FillPortrait(frame.rectTransform, PortraitProvider.KeyFor(hero), hero.Codename.Substring(0, 1), 2, 54f / 68f);
-
-            var col = UiKit.Node("Col", row.transform);
-            col.Size(flexW: 1);
-            UiKit.VList(col, 2);
-            string level = rep.LevelsGained > 0 ? UiKit.Colorize($"  SEVİYE ATLADI! (Sv {hero.Level})", Palette.Good) : $"  Sv {hero.Level}";
-            UiKit.Label(col, $"<b>{hero.Codename}</b>  +{rep.XpGained} XP{level}", 19, Palette.Text).Size(height: 24);
-            string cond = rep.Injured
-                ? UiKit.Colorize("YARALANDI", Palette.Bad) + $" ({DispatchGame.InjuryMissions} çağrı dışarıda)"
-                : UiKit.Colorize(Labels.Condition(rep.NewCondition), Labels.ConditionColor(rep.NewCondition));
-            string super = rep.BecameSuper ? "   ·   " + UiKit.Colorize($"SÜPER MOD: {hero.SuperName}!", SuperColor)
-                         : rep.LostSuper ? "   ·   " + UiKit.Colorize("Süper mod sona erdi", Palette.TextDim)
-                         : $"   ·   Seri {hero.SuccessStreak}/{Hero.SuperStreak}";
-            UiKit.Label(col, $"{cond}   ·   Stres +{rep.StressGained} ({hero.Stress}/100){super}", 15, Palette.TextDim).Size(height: 20);
-
-            if (hero.UnspentPoints > 0)
-            {
-                var pts = UiKit.Node("Points", col);
-                pts.Size(height: 26);
-                UiKit.HList(pts, 6);
-                UiKit.Label(pts, $"{hero.UnspentPoints} puan:", 14, Palette.Good, TextAnchor.MiddleLeft, FontStyle.Bold).Size(70, 26);
-                foreach (var s in StatBlock.All)
-                {
-                    var stat = s;
-                    var c = Labels.StatColor(s);
-                    var b = UiKit.Button(pts, $"+{Labels.Short(s)} {hero.BaseStats[s]}", new Color(c.r, c.g, c.b, 0.3f),
-                        () => { game.SpendPoint(hero, stat); ShowDebrief(); }, 13);
-                    b.Size(90, 26);
-                    b.interactable = hero.CanSpendPointOn(s);
+            var hero=rep.Hero;
+            var slot=UiKit.Panel("Result_"+hero.Id,parent,Color.clear);slot.Size(188,320);
+            var surface=UiKit.Node("Surface",slot.transform).Stretch();
+            var front=UiKit.Panel("Front",surface,Palette.PanelSolid);front.rectTransform.Stretch();
+            UiKit.FillPortrait(front.rectTransform,PortraitProvider.KeyFor(hero),hero.Codename,2,188f/320f);
+            var frontGroup=front.gameObject.AddComponent<CanvasGroup>();
+            var back=UiKit.Panel("Back",surface,Palette.PanelSolid);back.rectTransform.Stretch();
+            var backGroup=back.gameObject.AddComponent<CanvasGroup>();backGroup.alpha=0;backGroup.blocksRaycasts=false;
+            var content=UiKit.Node("Details",back.transform).Stretch(10,10,10,10);UiKit.VList(content,5);
+            UiKit.Label(content,hero.Codename,17,Palette.Accent,TextAnchor.MiddleCenter,FontStyle.Bold).Size(height:24);
+            UiKit.Label(content,$"+{rep.XpGained} XP · Seviye {hero.Level}\nStres +{rep.StressGained} · Toplam {hero.Stress}\n{Labels.Condition(rep.NewCondition)}",14,Palette.Text).Size(height:62);
+            UiKit.Label(content,hero.IsSuper ? "SÜPER MOD AKTİF" : $"Başarı serisi {hero.SuccessStreak}/3",13,hero.IsSuper?SuperColor:Palette.TextDim).Size(height:20);
+            if(hero.UnspentPoints>0){
+                UiKit.Label(content,$"{hero.UnspentPoints} yetenek puanı",13,Palette.Good).Size(height:20);
+                foreach(var stat in StatBlock.All){var chosen=stat;
+                    var button=UiKit.Button(content,"+ "+Labels.Long(stat),Palette.PanelLight,()=>{game.SpendPoint(hero,chosen);ShowDebrief();},12);
+                    button.Size(height:22);button.interactable=hero.CanSpendPointOn(stat);
                 }
             }
+            var flip=slot.gameObject.AddComponent<ResultCardFlip>();flip.Surface=surface;flip.Front=frontGroup;flip.Back=backGroup;
         }
 
         private void ShowPoints(Hero hero)
@@ -885,8 +966,7 @@ namespace Nobet.UnityAdapter
             string results = string.Join("\n", game.Completed.Select((r, i) =>
                 $"{i + 1}. {r.Mission.Title} ({r.Mission.Location}): " + (r.Success ? UiKit.Colorize("Başarılı", Palette.Good) : UiKit.Colorize("Başarısız", Palette.Bad))));
             Para(box, results, 17, Palette.Text);
-            UiKit.Button(box, "YENİ VARDİYA", Palette.Accent, NewGame, 22).Size(height: 60);
+            UiKit.Button(box, "Ana Menüye Dön", Palette.Accent, ShowMainMenu, 22).Size(height: 60);
         }
     }
 }
-

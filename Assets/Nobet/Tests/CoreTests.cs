@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Nobet.Core.Content;
 using Nobet.Core.Dispatching;
@@ -136,22 +136,22 @@ namespace Nobet.Tests
             new MissionBuilder("m").Requiring(req).WithChanceCap(cap).Build();
 
         [Test]
-        public void FullCoverage_ReachesCap()
+        public void FullCoverage_GuaranteesStopInOverlap()
         {
             var calc = new CoverageSuccessCalculator();
             var team = new List<Hero> { Fixtures.MakeHero("a", new StatBlock(8, 8, 8, 8, 8)) };
             var r = calc.Calculate(Req(new StatBlock(5, 5, 0, 0, 0), 85), team, new SynergyTracker(), 0);
             Assert.AreEqual(100, r.CoveragePercent);
-            Assert.AreEqual(85, r.FinalChance);
+            Assert.AreEqual(100, r.FinalChance);
         }
 
         [Test]
         public void PartialCoverage_IsProportional()
         {
             var calc = new CoverageSuccessCalculator();
-            var team = new List<Hero> { Fixtures.MakeHero("a", new StatBlock(5, 0, 0, 0, 0)) };
+            var team = new List<Hero> { Fixtures.MakeHero("a", new StatBlock(3, 3, 0, 0, 0)) };
             var r = calc.Calculate(Req(new StatBlock(5, 5, 0, 0, 0)), team, new SynergyTracker(), 0);
-            Assert.AreEqual(50, r.FinalChance);
+            Assert.AreEqual(60, r.FinalChance);
         }
 
         [Test]
@@ -299,7 +299,7 @@ namespace Nobet.Tests
             Assert.AreEqual(GamePhase.Disruption, game.Phase);
             var outcome = game.ResolveDisruption(0);
             Assert.IsFalse(outcome.Success);
-            Assert.AreEqual(-20, game.LastResult.Breakdown.EventModifier);
+            Assert.AreEqual(-1, game.LastResult.Breakdown.EventModifier);
             Assert.IsInstanceOf<InjuredCondition>(a.Condition);
         }
 
@@ -369,4 +369,303 @@ namespace Nobet.Tests
             Assert.AreEqual(DispatchGame.StartingCoffee - 1, game.Coffee.Remaining);
         }
     }
+    public class SuperRestTests
+    {
+        [Test]
+        public void ThirdSuccess_ActivatesSuperAndSkipsRest()
+        {
+            var h=Fixtures.MakeHero("super",new StatBlock(10,10,10,10,10));
+            h.RecordMissionOutcome(true);h.RecordMissionOutcome(true);
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{h},new FixedRandom(1));
+            g.Start();g.ToggleHero(h);g.Dispatch();
+            Assert.IsTrue(h.IsSuper);Assert.IsTrue(h.IsAvailable);
+        }
+        [Test]
+        public void SuperFailure_RestoresInjuryAndLaterNormalRest()
+        {
+            var h=Fixtures.MakeHero("super",new StatBlock(1,1,1,1,1));
+            for(int i=0;i<3;i++)h.RecordMissionOutcome(true);
+            var c=Fixtures.TwoMissionCampaign();c.missions[0].chanceCap=50;
+            var g=new DispatchGame(c,new[]{h},new FixedRandom(100,1));
+            g.Start();g.ToggleHero(h);g.Dispatch();
+            Assert.IsFalse(h.IsSuper);Assert.IsTrue(h.IsInjured);
+            h.SetCondition(AvailableCondition.Instance);g.Continue();
+            g.ToggleHero(h);g.Dispatch();
+            Assert.IsFalse(h.IsSuper);Assert.IsInstanceOf<RestingCondition>(h.Condition);
+        }
+    }
+
+    public class GhostTests
+    {
+        [Test]
+        public void GhostFailure_ShowsFailureCardAndRecoversAfterOneOtherMission()
+        {
+            var h=Fixtures.MakeHero("ghost",new StatBlock(1,2,9,4,0),TraitCatalog.Create("ghost_remote"));
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{h},new FixedRandom(100));
+            for(int i=0;i<3;i++) h.RecordMissionOutcome(true);
+            g.Start();g.ToggleHero(h);g.Dispatch();
+            Assert.IsFalse(g.LastResult.Success);Assert.IsFalse(h.IsSuper);
+            Assert.IsFalse(h.IsInjured);Assert.IsFalse(g.LastResult.Heroes[0].Injured);
+            Assert.IsInstanceOf<DemoralizedCondition>(h.Condition);
+            Assert.AreEqual(1,h.Condition.MissionsRemaining);Assert.IsFalse(h.IsAvailable);
+            Assert.AreEqual(CardState.Injured,h.CardState);
+            g.Continue();Assert.IsFalse(g.ToggleHero(h));Assert.IsFalse(g.UseCoffee(h));
+            g.Forfeit();Assert.IsTrue(h.IsAvailable);Assert.AreEqual(CardState.Normal,h.CardState);
+        }
+
+        [Test]
+        public void GhostSuccessfulDisruptionFailure_DoesNotPhysicallyInjureHim()
+        {
+            var h=Fixtures.MakeHero("ghost",new StatBlock(10,10,10,10,10),new GhostRemoteTrait());
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(true),new[]{h},new FixedRandom(100,1));
+            g.Start();g.ToggleHero(h);g.Dispatch();g.ResolveDisruption(0);
+            Assert.IsTrue(g.LastResult.Success);Assert.IsFalse(h.IsInjured);
+            Assert.IsInstanceOf<RestingCondition>(h.Condition);
+            Assert.AreEqual(CardState.Normal,h.CardState);
+        }
+    }
+
+    public class DisruptionTeamAdjustmentTests
+    {
+        [Test]
+        public void Buff_AppliesOnceToTeam() => CheckAdjustment(1);
+        [Test]
+        public void Nerf_AppliesOnceToTeam() => CheckAdjustment(-1);
+        private void CheckAdjustment(int delta)
+        {
+            var a=Fixtures.MakeHero("a",new StatBlock(4,4,4,4,4));
+            var b=Fixtures.MakeHero("b",new StatBlock(4,4,4,4,4));
+            var mission=new MissionFactory(null).Create(Fixtures.TwoMissionCampaign().missions[0]);
+            var calc=new CoverageSuccessCalculator();
+            var team=new[]{a,b};
+            var adjusted=calc.Calculate(mission,team,null,delta);
+            foreach(var stat in StatBlock.All){
+                Assert.AreEqual(6+delta,adjusted.TeamStats[stat]);
+                Assert.AreEqual(4,a.BaseStats[stat]);Assert.AreEqual(4,b.EffectiveStats[stat]);
+                Assert.AreEqual(6,calc.Calculate(mission,team,null,0).TeamStats[stat]);
+            }
+        }
+        [Test]
+        public void Disruption_AdjustmentResetsAtNextMission()
+        {
+            var h=Fixtures.MakeHero("h",new StatBlock(5,5,5,5,5));
+            var other=Fixtures.MakeHero("other",new StatBlock(2,2,2,2,2));
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(true),new[]{h,other},new FixedRandom(1));
+            g.Start();g.ToggleHero(h);g.Dispatch();g.ResolveDisruption(0);
+            Assert.AreEqual(1,g.LastResult.Breakdown.EventModifier);
+            Assert.AreEqual(6,g.LastResult.Breakdown.TeamStats[StatType.Force]);
+            Assert.AreEqual(5,h.BaseStats[StatType.Force]);
+            g.Continue();g.ToggleHero(other);
+            Assert.AreEqual(0,g.PreviewChance().EventModifier);
+            Assert.AreEqual(2,g.PreviewChance().TeamStats[StatType.Force]);
+        }
+    }
+
+    public class WolfSpiritTests
+    {
+        [Test]
+        public void WolfFailure_UsesInjuredCardAndRecoversAfterOneMission()
+        {
+            var wolf=Fixtures.MakeHero("ibliskurt",new StatBlock(7,8,5,2,6),TraitCatalog.Create("wolf_spirit"));
+            var ally=Fixtures.MakeHero("ally",new StatBlock(10,10,10,10,10));
+            var campaign=Fixtures.TwoMissionCampaign();campaign.missions[0].chanceCap=50;campaign.missions[0].requirements=Fixtures.S(10,10,10,10,10);
+            var g=new DispatchGame(campaign,new[]{wolf,ally},new FixedRandom(100,1,1));
+            g.Start();g.ToggleHero(wolf);g.Dispatch();
+            Assert.IsTrue(wolf.IsInjured);Assert.AreEqual(1,wolf.Condition.MissionsRemaining);
+            Assert.AreEqual(CardState.Injured,wolf.CardState);
+            g.Continue();Assert.IsFalse(g.ToggleHero(wolf));g.ToggleHero(ally);g.Dispatch();
+            Assert.IsTrue(wolf.IsAvailable);Assert.AreEqual(CardState.Normal,wolf.CardState);
+        }
+
+        [Test]
+        public void WolfSuper_UsesExplicitBonusAndRevertsOnFailure()
+        {
+            var def=new HeroDef {id="ibliskurt",portrait="ibliskurt",trait="wolf_spirit",
+                stats=Fixtures.S(7,8,5,2,6),superStats=Fixtures.S(2,1,0,0,2)};
+            var wolf=new HeroFactory().Create(def);
+            Assert.IsInstanceOf<WolfSpiritTrait>(wolf.Trait);
+            for(int i=0;i<3;i++)wolf.RecordMissionOutcome(true);
+            Assert.AreEqual(CardState.Super,wolf.CardState);
+            Assert.AreEqual(9,wolf.EffectiveStats[StatType.Force]);
+            Assert.AreEqual(9,wolf.EffectiveStats[StatType.Speed]);
+            Assert.AreEqual(8,wolf.EffectiveStats[StatType.Grit]);
+            wolf.RecordMissionOutcome(false);
+            Assert.AreEqual(CardState.Normal,wolf.CardState);
+            Assert.AreEqual(7,wolf.EffectiveStats[StatType.Force]);
+        }
+
+        [Test]
+        public void WolfRegeneration_DoesNotBypassTeamShield()
+        {
+            var wolf=Fixtures.MakeHero("wolf",new StatBlock(7,8,5,2,6),new WolfSpiritTrait());
+            var shield=Fixtures.MakeHero("shield",new StatBlock(1,1,1,1,1),new ShieldTrait());
+            var campaign=Fixtures.TwoMissionCampaign();campaign.missions[0].chanceCap=50;campaign.missions[0].requirements=Fixtures.S(10,10,10,10,10);
+            var g=new DispatchGame(campaign,new[]{wolf,shield},new FixedRandom(100,1));
+            g.Start();g.ToggleHero(wolf);g.ToggleHero(shield);g.Dispatch();
+            Assert.IsFalse(wolf.IsInjured);Assert.IsInstanceOf<RestingCondition>(wolf.Condition);
+        }
+    }
+
+    public class StellarEnergyTests
+    {
+        private static Hero Nova() => new HeroFactory().Create(new HeroDef {
+            id="supernova",portrait="supernova",trait="stellar_energy",
+            stats=Fixtures.S(7,7,0,0,7),superStats=Fixtures.S(2,2,0,0,1)
+        });
+
+        [Test]
+        public void NovaSuccess_RestsForTwoMissionsThenReturns()
+        {
+            var nova=Nova();
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{nova},new FixedRandom(1));
+            g.Start();g.ToggleHero(nova);g.Dispatch();
+            Assert.IsTrue(g.LastResult.Success);Assert.IsInstanceOf<RestingCondition>(nova.Condition);
+            Assert.AreEqual(2,nova.Condition.MissionsRemaining);
+            Assert.AreEqual(CardState.Normal,nova.CardState);
+            nova.PassMissionWithoutHero();Assert.IsFalse(nova.IsAvailable);
+            Assert.AreEqual(1,nova.Condition.MissionsRemaining);
+            nova.PassMissionWithoutHero();Assert.IsTrue(nova.IsAvailable);
+        }
+
+        [Test]
+        public void NovaFailure_UsesNormalCardAndEnergyRestNotInjuryOrDepression()
+        {
+            var nova=Nova();var c=Fixtures.TwoMissionCampaign();c.missions[0].chanceCap=50;c.missions[0].requirements=Fixtures.S(10,10,10,10,10);
+            var g=new DispatchGame(c,new[]{nova},new FixedRandom(100));
+            g.Start();g.ToggleHero(nova);g.Dispatch();
+            Assert.IsFalse(g.LastResult.Success);Assert.IsFalse(nova.IsInjured);
+            Assert.IsFalse(g.LastResult.Heroes[0].Injured);
+            Assert.IsInstanceOf<RestingCondition>(nova.Condition);
+            Assert.AreEqual(2,nova.Condition.MissionsRemaining);Assert.AreEqual(CardState.Normal,nova.CardState);
+        }
+
+        [Test]
+        public void NovaThirdSuccess_ActivatesSuperWithoutRestAndPreservesZeroMentalStats()
+        {
+            var nova=Nova();nova.RecordMissionOutcome(true);nova.RecordMissionOutcome(true);
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{nova},new FixedRandom(1));
+            g.Start();g.ToggleHero(nova);g.Dispatch();
+            Assert.AreEqual(CardState.Super,nova.CardState);Assert.IsTrue(nova.IsAvailable);
+            Assert.AreEqual(9,nova.EffectiveStats[StatType.Force]);
+            Assert.AreEqual(9,nova.EffectiveStats[StatType.Speed]);
+            Assert.AreEqual(8,nova.EffectiveStats[StatType.Grit]);
+            Assert.AreEqual(0,nova.EffectiveStats[StatType.Intellect]);
+            Assert.AreEqual(0,nova.EffectiveStats[StatType.Charisma]);
+        }
+
+        [Test]
+        public void NovaFailedDisruption_CannotInjureEnergyBodyAndSuperFailureRestoresRest()
+        {
+            var nova=Nova();for(int i=0;i<3;i++)nova.RecordMissionOutcome(true);
+            var c=Fixtures.TwoMissionCampaign(true);c.missions[0].chanceCap=50;c.missions[0].requirements=Fixtures.S(10,10,10,10,10);c.missions[0].disruption.options[0].threshold=20;
+            var g=new DispatchGame(c,new[]{nova},new FixedRandom(100,100));
+            g.Start();g.ToggleHero(nova);g.Dispatch();g.ResolveDisruption(0);
+            Assert.IsFalse(g.LastResult.Disruption.Success);Assert.IsFalse(g.LastResult.Success);
+            Assert.IsFalse(nova.IsInjured);Assert.IsFalse(nova.IsSuper);
+            Assert.IsInstanceOf<RestingCondition>(nova.Condition);
+            Assert.AreEqual(2,nova.Condition.MissionsRemaining);Assert.AreEqual(CardState.Normal,nova.CardState);
+        }
+    }
+
+    public class RadarRegionTests
+    {
+        // Independent ray-casting polygon containment, not the radial sampler.
+        private static bool Inside(double[] shape,double x,double y)
+        {
+            bool inside=false;
+            for(int i=0,j=4;i<5;j=i++){
+                double ai=(90-i*72)*System.Math.PI/180,aj=(90-j*72)*System.Math.PI/180;
+                double ax=System.Math.Cos(ai)*shape[i],ay=System.Math.Sin(ai)*shape[i];
+                double bx=System.Math.Cos(aj)*shape[j],by=System.Math.Sin(aj)*shape[j];
+                double dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy;
+                double t=den>0?System.Math.Max(0,System.Math.Min(1,((x-ax)*dx+(y-ay)*dy)/den)):0;
+                if(System.Math.Pow(x-ax-t*dx,2)+System.Math.Pow(y-ay-t*dy,2)<1e-16)return true;
+                if((ay>y)!=(by>y) && x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside;
+            }
+            return inside;
+        }
+        [Test]
+        public void PuckPath_StaysInConcaveBlueRegionForWholeAnimation()
+        {
+            var blue=new double[]{.6,.2,.4,.1,.5};
+            for(int frame=0;frame<10000;frame++){
+                double phase=frame*.013,radial=.18+.65*System.Math.Abs(System.Math.Sin(frame*.029));
+                double x,y;RadarGeometry.Point(blue,phase,radial,out x,out y);
+                Assert.IsTrue(Inside(blue,x,y),"Frame "+frame);
+            }
+        }
+        [Test]
+        public void PuckLanding_UsesBlueGoldIntersectionForWinAndBlueOnlyForLoss()
+        {
+            var blue=new double[]{.6,.2,.4,.1,.5};var gold=new double[]{.8,.6,.1,0,.7};
+            for(int roll=1;roll<=100;roll++)foreach(bool success in new[]{true,false}){
+                double phase,radial,x,y;RadarGeometry.Landing(blue,gold,success,roll,out phase,out radial);
+                RadarGeometry.Point(blue,phase,radial,out x,out y);
+                Assert.IsTrue(Inside(blue,x,y));Assert.AreEqual(success,Inside(gold,x,y));
+            }
+        }
+        [Test]
+        public void NoOverlap_HasZeroChanceEvenWithMinimumChanceRule()
+        {
+            var h=Fixtures.MakeHero("line",new StatBlock(5,0,0,0,0));
+            var m=new MissionBuilder("region").Requiring(new StatBlock(5,5,5,5,5)).Build();
+            Assert.AreEqual(0,new CoverageSuccessCalculator().Calculate(m,new[]{h},null,0).FinalChance);
+        }
+    }
+
+    public class CheckpointTests
+    {
+        private static Hero A()=>Fixtures.MakeHero("a",new StatBlock(6,6,4,4,6));
+        private static Hero B()=>Fixtures.MakeHero("b",new StatBlock(4,4,6,6,4));
+        [Test]
+        public void Checkpoint_ResumesNextMissionWithXpStatsCoffeeFlagsAndSynergy()
+        {
+            var a=A();var b=B();var c=Fixtures.TwoMissionCampaign();
+            var g=new DispatchGame(c,new[]{a,b},new FixedRandom(1));
+            g.Start();g.ToggleHero(a);g.ToggleHero(b);g.Dispatch();
+            Assert.IsTrue(g.SpendPoint(a,StatType.Force));
+            var checkpoint=g.CaptureCheckpoint();
+            var ra=A();var rb=B();var restored=new DispatchGame(c,new[]{ra,rb});restored.RestoreCheckpoint(checkpoint);
+            Assert.AreEqual(GamePhase.Planning,restored.Phase);Assert.AreEqual("b",restored.CurrentMission.Id);
+            Assert.AreEqual(2,restored.MissionNumber);Assert.AreEqual(1,restored.Completed.Count);
+            Assert.AreEqual(a.Xp,ra.Xp);Assert.AreEqual(a.Level,ra.Level);Assert.AreEqual(7,ra.BaseStats[StatType.Force]);
+            Assert.AreEqual(0,ra.UnspentPoints);Assert.AreEqual(a.Stress,ra.Stress);
+            Assert.IsInstanceOf<RestingCondition>(ra.Condition);Assert.AreEqual(1,ra.SuccessStreak);
+            Assert.IsTrue(restored.Flags.Contains("a_ok"));Assert.AreEqual(1,restored.Synergies.LevelOf(ra,rb));
+            Assert.AreEqual(0,restored.Team.Count);
+            g.Continue();g.UseCoffee(a);
+            var second=new DispatchGame(c,new[]{A(),B()});second.RestoreCheckpoint(g.CaptureCheckpoint());
+            Assert.AreEqual(1,second.Coffee.Remaining);Assert.IsTrue(second.Heroes[0].IsAvailable);
+        }
+        [Test]
+        public void Checkpoint_KeepsInjuryDemoralizationAndSuperState()
+        {
+            var a=A();var b=B();var g=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{a,b});g.Start();
+            a.SetCondition(new InjuredCondition(2));b.SetCondition(new DemoralizedCondition(1));
+            for(int i=0;i<3;i++)a.RecordMissionOutcome(true);
+            var ra=A();var rb=B();var restored=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{ra,rb});restored.RestoreCheckpoint(g.CaptureCheckpoint());
+            Assert.IsTrue(ra.IsSuper);Assert.IsTrue(ra.IsInjured);Assert.AreEqual(2,ra.Condition.MissionsRemaining);
+            Assert.AreEqual(CardState.Injured,ra.CardState);Assert.IsInstanceOf<DemoralizedCondition>(rb.Condition);
+        }
+        [Test]
+        public void Checkpoint_CompletedCampaignRestoresEndingWithoutReplayingFinal()
+        {
+            var a=Fixtures.MakeHero("a",new StatBlock(10,10,10,10,10),new CourierTrait());
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{a},new FixedRandom(1));
+            g.Start();g.ToggleHero(a);g.Dispatch();g.Continue();g.ToggleHero(a);g.Dispatch();
+            var restored=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{Fixtures.MakeHero("a",a.BaseStats,new CourierTrait())});
+            restored.RestoreCheckpoint(g.CaptureCheckpoint());
+            Assert.AreEqual(GamePhase.CampaignEnd,restored.Phase);Assert.AreEqual(CampaignEnding.Good,restored.Ending);
+            Assert.AreEqual(2,restored.Successes);
+        }
+        [Test]
+        public void Checkpoint_RejectsUnsupportedVersionAndWrongMissionOrder()
+        {
+            var g=new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{A()});g.Start();var cp=g.CaptureCheckpoint();cp.version=99;
+            Assert.Throws<System.InvalidOperationException>(()=>new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{A()}).RestoreCheckpoint(cp));
+            cp.version=1;cp.nextMission="b";
+            Assert.Throws<System.InvalidOperationException>(()=>new DispatchGame(Fixtures.TwoMissionCampaign(),new[]{A()}).RestoreCheckpoint(cp));
+        }
+    }
+
 }

@@ -1,4 +1,4 @@
-using Nobet.Core.Heroes;
+﻿using Nobet.Core.Heroes;
 using Nobet.Core.Stats;
 using UnityEngine;
 
@@ -54,6 +54,7 @@ namespace Nobet.UnityAdapter.UI
                 case "deployed": return Palette.Info;
                 case "resting": return Palette.Warn;
                 case "injured": return Palette.Bad;
+                case "demoralized": return Palette.Warn;
                 default: return Palette.TextDim;
             }
         }

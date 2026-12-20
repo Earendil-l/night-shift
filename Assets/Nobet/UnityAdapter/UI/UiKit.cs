@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -133,6 +133,7 @@ namespace Nobet.UnityAdapter.UI
             var t = rt.gameObject.AddComponent<Text>();
             t.font = Font;
             t.text = text;
+            rt.gameObject.AddComponent<LocalizedLabel>().Bind(text);
             t.fontSize = size;
             t.color = color;
             t.alignment = align;

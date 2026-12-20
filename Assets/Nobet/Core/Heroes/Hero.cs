@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Nobet.Core.Stats;
 
 namespace Nobet.Core.Heroes
@@ -70,7 +70,7 @@ namespace Nobet.Core.Heroes
         public bool IsInjured => Condition is InjuredCondition;
 
         /// <summary>Injured beats super: an injured hero always shows the injured card.</summary>
-        public CardState CardState => IsInjured ? CardState.Injured : IsSuper ? CardState.Super : CardState.Normal;
+        public CardState CardState => (IsInjured || Condition is DemoralizedCondition) ? CardState.Injured : IsSuper ? CardState.Super : CardState.Normal;
 
         /// <summary>Stats actually used in checks: super bonus added, stressed heroes 1 point worse everywhere.</summary>
         public StatBlock EffectiveStats
@@ -135,6 +135,23 @@ namespace Nobet.Core.Heroes
             }
             Changed?.Invoke(this);
             return gained;
+        }
+
+        internal void RestoreProgress(Nobet.Core.Dispatching.HeroProgress saved)
+        {
+            if(saved.stats==null || saved.stats.Length!=5 || saved.xp<0 || saved.points<0 || saved.stress<0 || saved.stress>MaxStress || saved.streak<0 || saved.remaining<0)
+                throw new InvalidOperationException("Invalid hero checkpoint.");
+            foreach(int value in saved.stats)if(value<0 || value>StatBlock.Max)throw new InvalidOperationException("Invalid saved stats.");
+            BaseStats=new StatBlock(saved.stats[0],saved.stats[1],saved.stats[2],saved.stats[3],saved.stats[4]);
+            Xp=0;Level=1;UnspentPoints=0;AddXp(saved.xp);UnspentPoints=saved.points;
+            Stress=saved.stress;SuccessStreak=saved.streak;IsSuper=SuccessStreak>=SuperStreak;
+            switch(saved.condition){
+                case "available": Condition=AvailableCondition.Instance;break;
+                case "resting": Condition=new RestingCondition(saved.remaining);break;
+                case "injured": Condition=new InjuredCondition(saved.remaining);break;
+                case "demoralized": Condition=new DemoralizedCondition(saved.remaining);break;
+                default: throw new InvalidOperationException("Invalid saved condition.");
+            }
         }
 
         public bool CanSpendPointOn(StatType stat) => UnspentPoints > 0 && BaseStats[stat] < StatBlock.Max;
