@@ -1,5 +1,7 @@
 # Architecture
 
+See the C4 diagrams in figures/c4-containers.png and figures/c4-components.png; they are explained in README.md, Question 14.
+
 System context: the player uses a local single-player desktop game. No external service is necessary during play.
 Container: one Unity application; JSON content and image assets are packaged locally.
 

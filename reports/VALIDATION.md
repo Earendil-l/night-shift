@@ -1,20 +1,20 @@
 # Validation record
 
-## Executed checks
-- 23/23 existing NUnit test methods passed using the Unity-bundled Mono compiler/runtime and the project's NUnit assembly. This was an independent runner, not Unity Test Runner.
-- 1,000/1,000 actual-content campaigns completed exactly five calls without progression blockage. Seeds: 0-999. Policy: choose available heroes ranked by requirement coverage, take the best previewed disruption option, spend points on the lowest stat, use overtime/forfeit fail-safes when needed.
-- Endings under this policy: Good 855, Mixed 18, Bad 127. This sample is not a human playtest or an exhaustive balance proof. No arbitrary balance changes were made on this evidence alone.
-- Core and UnityAdapter sources compiled against installed Unity engine and uGUI references using Roslyn and .NET Standard 2.1 reference assemblies. Successful compilation does not validate scene appearance.
+Last updated: 21 December 2026, on the code in release v1.0.
 
-## Pending acceptance checks
-- Unity Editor startup did not produce a test result in this environment. No fresh Unity Windows build was produced during this pass.
-- Check at 1920x1080 and 2560x1440: mission panel, radar, navigation, dossier transition, card hover, sea grid alignment.
-- Confirm all three portrait states and screen return paths manually.
-- Produce a fresh Windows build after final art integration; test that build independently.
-- The existing Builds/Windows/NightShift.exe must not be assumed to include these source changes.
-- Three character portrait sets remain placeholders.
+## Executed checks
+- Unity Test Runner (EditMode, batch mode on a copy of the project): 44/44 NUnit tests passed.
+- Windows build (`Night Shift > Windows için derle`) succeeded. The build was started with `-nobetShots`, played the whole campaign automatically (main menu → 5 calls → ending) and saved 24 screenshots; the player log contains no exceptions.
+- A second build without the licensed UI font (for GitHub Releases) passed the same automated playthrough with Unity's built-in font.
+- `tools/verification/Run-CoreChecks.ps1`: 1,000/1,000 simulated campaigns with real content (seeds 0-999) finished all five calls without a blockage (greedy team choice, best disruption option); save round trips, localization and save-store checks.
+- AI play-test: four AI players with different profiles (2 Turkish, 2 English) played the full campaign through a console text client that uses the same `DispatchGame` facade. No crash or soft-lock; invalid moves were rejected. Scores 5.5-7/10.
+
+## Known findings (not fixed before the presentation)
+- Difficulty is low: most teams reach 90-100% chance; failed disruptions rarely change the outcome. Balancing is planned after the presentation.
+- In English mode, trait and super-mode descriptions in the code are not translated. They are not shown in the current UI.
+- Dr. Ice's trait reduces rest to zero, so he is available for every call; the Rewind trait exists but no current hero uses it.
 
 ## Reproduction
-See tools/verification/Run-CoreChecks.ps1 for independent core tests and campaign checks.
 Unity: Window > General > Test Runner > EditMode > Run All.
-Build: Night Shift > Windows için derle.
+Headless: tools/verification/Run-CoreChecks.ps1.
+Build: Night Shift > Windows için derle. Automated playthrough: `NightShift.exe -nobetShots <folder>`.

@@ -6,7 +6,7 @@
 - Confirm the teacher's exact submission scope and deadline.
 
 ## Art
-- Replace DEVRE, RUZGAR and PUSULA placeholders with approved three-state sets.
+- Done: all five heroes (Black Star, Dr. Ice, Ghost, Demon Wolf, Super Nova) have final art.
 - Recheck character identity and portrait aspect ratios.
 
 ## Runtime acceptance
