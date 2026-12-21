@@ -36,7 +36,7 @@ All five heroes have normal and super cards. Every hero except Super Nova also h
 
 **Main use cases**
 1. The operator clicks a call on the map and reviews its requirements.
-2. The operator checks the heroes' personnel files and builds a team from the available heroes, up to the call's capacity (with undo).
+2. The operator checks the heroes' personnel files and builds a team from the available heroes, up to the call's capacity.
 3. The operator sends the team. During the mission, they choose how to react to a **disruption**.
 4. The debrief shows XP, level-ups, stress, injuries, super mode and synergy progress, and the operator spends stat points.
 5. Each mission's outcome (a story flag) affects the missions that follow. After 5 calls, one of three endings is shown.
@@ -86,7 +86,7 @@ reports/                  Course report, architecture notes, ADRs and validation
 | **Facade** | Structural | `DispatchGame` | The UI talks to a single class. The cooperation of factories, commands, strategies, states and synergies stays hidden behind it. |
 | **Strategy** | Behavioral | `ISuccessCalculator`, `ITeamStatAggregator`, `ITrait`, `IRandomSource` | The success formula, the team aggregation rule and hero traits can each be changed independently. |
 | **State** | Behavioral | `IHeroCondition` (Available / Deployed / Resting / Injured / Demoralized), `CardState` | Each state's transition rules live in its own class instead of one large `switch`. |
-| **Command** | Behavioral | `AssignHeroCommand`, `UnassignHeroCommand`, `UseCoffeeCommand`, `CommandHistory` | Planning actions can be undone and are logged. |
+| **Command** | Behavioral | `AssignHeroCommand`, `UnassignHeroCommand`, `UseCoffeeCommand`, `CommandHistory` | Planning actions are logged and can be undone through the core API (no undo button in the UI yet). |
 | **Observer** | Behavioral | `DispatchGame.PhaseChanged / TeamChanged / MissionResolved`, `Hero.Changed` | The core does not know the UI. The UI subscribes to events and refreshes itself. |
 
 ## Gameplay rules (summary)

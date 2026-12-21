@@ -114,7 +114,7 @@ public sealed class ThrusterTrait : TraitBase {
 int value = hero.EffectiveStats[option.Stat] + hero.Trait.DisruptionBonusFor(option.Stat);
 ```
 
-Now the facade is closed for modification but open for extension. Later I added Ghost, Demon Wolf and Super Nova. Their traits (`GhostRemoteTrait`, `WolfSpiritTrait`, `StellarEnergyTrait`) are new classes plus one line each in `TraitCatalog`; `DispatchGame` did not change for any of them. Existing traits kept working because `TraitBase` maps the new method to the old one. The test `ThrusterTrait_HelpsOnlyForceAndSpeed` protects this behaviour.
+Now a trait that fits an existing hook needs no change in the facade. Later I added Ghost, Demon Wolf and Super Nova. Their traits (`GhostRemoteTrait`, `WolfSpiritTrait`, `StellarEnergyTrait`) are new classes plus one line each in `TraitCatalog`. They also needed two new general hooks in `ITrait` (`FailureCondition` and `ModifyInjuryLength`), which `DispatchGame` now calls, so the facade did get a small change. It still contains no `if` for a specific hero. Existing traits kept working because `TraitBase` maps the new method to the old one. The test `ThrusterTrait_HelpsOnlyForceAndSpeed` protects this behaviour.
 
 The same idea, the **Dependency Inversion principle**, is used for randomness: `DispatchGame` depends on `IRandomSource`, not on `System.Random`. That lets tests force a success or a failure (see `SOLID-example.md`).
 
@@ -155,7 +155,7 @@ The same idea, the **Dependency Inversion principle**, is used for randomness: `
   - This replaced a growing `switch` on an enum. Adding "Demoralized" for Ghost was one new class.
   - Note: `CardState` (Normal/Injured/Super) is only a display enum derived from these states, not a State pattern itself.
 - **Command:** `AssignHeroCommand`, `UnassignHeroCommand`, `UseCoffeeCommand` and `CommandHistory`.
-  - While planning, the player can undo team changes and the use of coffee. Each action knows how to execute and undo itself, and the history is cleared when the team is dispatched.
+  - Team changes and the use of coffee are command objects. Each one knows how to execute and undo itself, and the history is cleared when the team is dispatched. `Undo()` is available in the core; the current UI has no undo button yet, so the player removes a hero with "Remove from team".
 - **Observer:** `PhaseChanged`, `TeamChanged` and `MissionResolved` on `DispatchGame`, plus `Hero.Changed`.
   - The core cannot know about Unity, so it only raises events. `DispatchController` subscribes and redraws the map, the cards and the panels. The same events would let another front end, such as a web page, react without any change to the core.
 
@@ -241,7 +241,7 @@ Night Shift is **one application, one process**. That is a deliberate decision, 
 I did look at what a split would look like. The obvious candidates were a "content service" that serves heroes and missions, a "dispatch service" that resolves missions, and a "save service". Splitting would not help for these reasons:
 
 - **One user, one machine.** It is a single-player game played offline. There is no load to scale independently and no other team to deploy independently.
-- **Chatty, synchronous workflow.** Every click in planning (add a hero, preview the chance, undo) needs an immediate answer from the rules. Over a network, each of these becomes a remote call that can fail or be slow, which hurts the experience the game depends on.
+- **Chatty, synchronous workflow.** Every click in planning (add a hero, remove a hero, preview the chance) needs an immediate answer from the rules. Over a network, each of these becomes a remote call that can fail or be slow, which hurts the experience the game depends on.
 - **Shared consistency.** A mission result changes hero conditions, stress, XP, synergy and story flags at the same moment. Across services this would need distributed transactions or eventual consistency for something that is a few lines in one process.
 - **Operational cost.** Servers, deployment and monitoring would be more work than the whole game, with no benefit to the player or to the grade-relevant design goals.
 
@@ -337,7 +337,7 @@ All ADRs are in [`reports/adr/`](adr/): 001 engine-independent core, 002 single 
 
 1. **Start.** `ContentLoader` reads `heroes.json` and `campaign.json` into DTOs. `DispatchGame.FromContent` uses `HeroFactory` and `MissionFactory` (with `MissionBuilder`) to create validated `Hero` and `Mission` objects. If a checkpoint exists and the player presses Continue, `CheckpointStore` loads it and `RestoreCheckpoint` rebuilds the state.
 2. **A call appears.** The core sets `Phase = Planning` and raises `PhaseChanged`. `DispatchController` reacts by putting a pulsing marker on the Istanbul map.
-3. **Planning.** The player opens the call and the heroes' personnel files and adds heroes. Each click becomes `ToggleHero`, which runs an `AssignHeroCommand` through `CommandHistory`, so it can be undone. `TeamChanged` makes the UI redraw the radar chart, which shows the team's stats against the requirements, and the chance (`PreviewChance`, computed by the Strategy objects).
+3. **Planning.** The player opens the call and the heroes' personnel files and adds heroes. Each click becomes `ToggleHero`, which runs an `AssignHeroCommand` through `CommandHistory`, so the core can undo it. `TeamChanged` makes the UI redraw the radar chart, which shows the team's stats against the requirements, and the chance (`PreviewChance`, computed by the Strategy objects).
 4. **Dispatch.** `Dispatch()` commits the commands. Each hero's `IHeroCondition` becomes Deployed (State). The UI animates the team travelling from headquarters in Gayrettepe.
 5. **Disruption.** The player picks an option. The best-suited hero makes the check, with the trait's `DisruptionBonusFor` and an `IRandomSource` roll. The team gets +1 or −1 on every stat for the rest of the mission.
 6. **Resolution.** The core rolls for the mission and builds a `MissionResult`. It then updates XP, stress, conditions (rest, injury or demoralized), super mode, synergy and story flags, and raises `MissionResolved`. The UI flips the result card and shows the debrief; the card art switches to injured or super through `PortraitProvider`.
